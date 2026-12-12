@@ -4,12 +4,9 @@
   if (!(await ahe.isEnabled("order-switcher"))) return;
 
   const { el, gql } = ahe;
-  const slotFormat = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short" });
+  const { slotLabel } = ahe;
   let button = null;
   let dialog = null;
-
-  const slotLabel = (order) =>
-    `${slotFormat.format(new Date(`${order.slot.date}T12:00`))} ${order.slot.timeDisplay}`;
 
   // Without a matching snapshot the changes are unknown: null, not [].
   async function load() {

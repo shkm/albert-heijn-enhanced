@@ -97,6 +97,27 @@ globalThis.ahe = {
     return changes.sort((a, b) => a.title.localeCompare(b.title));
   },
 
+  // "Mon 21 Dec 08:00 - 12:00", for an order from loadOrders.
+  slotLabel(order) {
+    const day = new Date(`${order.slot.date}T12:00`).toLocaleDateString("en-GB", {
+      weekday: "short",
+      day: "numeric",
+      month: "short",
+    });
+    return `${day} ${order.slot.timeDisplay}`;
+  },
+
+  formatDeadline(date) {
+    return date.toLocaleString("en-GB", {
+      weekday: "short",
+      day: "numeric",
+      month: "short",
+      hour: "2-digit",
+      minute: "2-digit",
+      timeZone: "Europe/Amsterdam",
+    });
+  },
+
   el(tag, className, ...children) {
     const node = document.createElement(tag);
     if (className) node.className = className;
