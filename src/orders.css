@@ -1,12 +1,20 @@
 /* Colours come from AH's own design tokens so light and dark mode both match. */
 .ahe-status {
+  --ahe-accent: var(--color-foreground-secondary-default, #647887);
   display: flex;
   flex-direction: column;
   gap: 2px;
   margin-top: 8px;
+  padding: 8px 12px;
+  border-left: 4px solid var(--ahe-accent);
+  border-radius: 8px;
+  background: var(--color-background-secondary-default, #f3f6f8);
   /* Take the width of AH's text column instead of stretching the card. */
   contain: inline-size;
 }
+
+.ahe-status--submitted { --ahe-accent: var(--color-feedback-success-strong, #1e8542); }
+.ahe-status--unfinished { --ahe-accent: var(--color-feedback-attention-default, #ff7900); }
 
 /* Slot picker: the date column is only as wide as the date, so let it and its wrapper grow. */
 li[data-testid^="order-slot-"] :has(> .ahe-status),
@@ -22,17 +30,18 @@ li[data-testid^="order-slot-"] :has(> * > .ahe-status) {
   color: var(--color-foreground-secondary-default, inherit);
 }
 
-.ahe-status__summary strong {
-  font-weight: 700;
-}
-
-.ahe-status--submitted .ahe-status__summary strong {
+.ahe-status .ahe-status__summary {
   color: var(--color-foreground-primary-default, inherit);
 }
 
-.ahe-status--unfinished .ahe-status__summary strong,
+.ahe-status__summary strong {
+  font-weight: 700;
+  color: var(--ahe-accent);
+}
+
 .ahe-status .ahe-status__warning {
-  color: var(--color-feedback-attention-default, #bd5800);
+  font-weight: 700;
+  color: var(--color-feedback-attention-default, #ff7900);
 }
 
 .ahe-status .ahe-status__preview {
