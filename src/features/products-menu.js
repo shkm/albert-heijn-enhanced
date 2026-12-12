@@ -98,11 +98,19 @@
     if (link) panel.scrollTop = link.offsetTop - panel.clientHeight / 3;
   }
 
-  // AH's header is fixed and changes height as its banners scroll away; start below it.
-  function fitBelowHeader() {
+  let header = null;
+
+  function findHeader() {
     const li = document.querySelector('li[data-testid="navigation-products"]');
-    let header = li?.parentElement;
-    while (header && getComputedStyle(header).position !== "fixed") header = header.parentElement;
+    let node = li?.parentElement;
+    while (node && getComputedStyle(node).position !== "fixed") node = node.parentElement;
+    return node;
+  }
+
+  // AH's header is fixed and changes height as its banners scroll away; start below it.
+  // Forces layout, so only call it on navigation, scroll and while the header is unknown.
+  function fitBelowHeader() {
+    if (!header?.isConnected) header = findHeader();
     // It slides up out of view on scroll, so its bottom can be above the window.
     panel.style.top = `${Math.max(0, header?.getBoundingClientRect().bottom ?? 0)}px`;
   }
@@ -110,7 +118,8 @@
   // Breadcrumbs can arrive after the URL changes, so this runs on DOM changes too.
   function sync() {
     if (!panel || panel.hidden) return;
-    fitBelowHeader();
+    // The header may not be rendered yet on first load.
+    if (!header) fitBelowHeader();
     const path = currentPath();
     const key = path.join(" ");
     if (key === revealed) return;
@@ -157,6 +166,7 @@
       revealed = null;
     }
     document.documentElement.classList.toggle("ahe-products-page", shown);
+    if (shown) fitBelowHeader();
     sync();
   }
 

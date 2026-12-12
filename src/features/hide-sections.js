@@ -38,5 +38,11 @@ const HIDDEN_SECTIONS = [
   }
 
   hide();
-  new MutationObserver(hide).observe(document.documentElement, { childList: true, subtree: true });
+  let frame = 0;
+  new MutationObserver(() => {
+    frame ||= requestAnimationFrame(() => {
+      frame = 0;
+      hide();
+    });
+  }).observe(document.documentElement, { childList: true, subtree: true });
 })();

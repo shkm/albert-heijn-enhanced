@@ -352,14 +352,25 @@ globalThis.ahe = {
     document.addEventListener("change", () => later(3000), true);
   },
 
-  // ah.nl changes pages without a full load, so watch the DOM for URL changes.
+  // ah.nl changes pages without a full load, so watch the DOM for URL changes. One observer
+  // serves every caller. DOM callbacks run once per frame, so a burst of mutations costs one run.
   watchPage(onNavigate, onDomChange) {
-    let lastUrl = location.href;
-    new MutationObserver(() => {
-      if (location.href === lastUrl) return onDomChange?.();
-      lastUrl = location.href;
-      onNavigate();
-    }).observe(document.body, { childList: true, subtree: true });
+    const callers = (ahe.pageCallers ??= []);
+    if (!callers.length) {
+      let lastUrl = location.href;
+      let frame = 0;
+      new MutationObserver(() => {
+        if (location.href !== lastUrl) {
+          lastUrl = location.href;
+          for (const caller of callers) caller.onNavigate();
+        }
+        frame ||= requestAnimationFrame(() => {
+          frame = 0;
+          for (const caller of callers) caller.onDomChange?.();
+        });
+      }).observe(document.body, { childList: true, subtree: true });
+    }
+    callers.push({ onNavigate, onDomChange });
   },
 };
 
