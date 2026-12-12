@@ -1,0 +1,17 @@
+/* Colours come from AH's own design tokens so light and dark mode both match. */
+.ahe-bonus .ahe-bonus__activate {
+  margin-top: 8px;
+  padding: 6px 12px;
+  border: 1px solid var(--color-feedback-attention-default, #ff7900);
+  border-radius: 20px;
+  background: none;
+  color: var(--color-feedback-attention-default, #ff7900);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ahe-bonus .ahe-bonus__activate:hover {
+  background: var(--color-feedback-attention-default, #ff7900);
+  color: #fff;
+}

@@ -72,7 +72,7 @@ order(id: Int) { id state reopened orderLines { quantity product { id title } } 
 orderReopen(id: Int!) { status }          # SUCCESS / FAILED (verified)
 orderActiveDelete { status }              # revert reopened (verified) / release new
 orderCancel(id: Int!) { status }          # cancel a submitted order (not exercised)
-orderMergeById(orderId: Int!) { canChangeDelivery }  # slot picker: add basket to existing order (not exercised)
+orderMergeById(orderId: Int!) { canChangeDelivery }  # reopen and add the loose list (not exercised)
 
 # Edit the active order (verified; input types BasketMutation / BasketDelete)
 basketItemsAdd(items: [{ id: <productId>, quantity: n }])
@@ -83,6 +83,70 @@ basketItemsDelete(items: [{ id }])
 - With no order open, `basket` still holds a loose list. Reopening an order doesn't merge it
   into the order (verified), but changing a product's quantity in the open order also set that
   product's quantity in the loose list (seen once, for a product that was in both).
+- An empty Bezorgbundel order, once opened, stays open (seen once, December 2026): `order` gives
+  state `REOPENED`, `submitted: false`, `reopened: 6`, no lines. "Stoppen met wijzigen" updated
+  `lastUserChangeTime` but left it `REOPENED` with the same count. While it was open,
+  `orderFulfillments` and `orderMergeOptions` returned null without an error; `order(id)` and
+  `orderFulfillment(orderId)` still worked.
+- AH's own way to reopen from `/mijnlijst`: with no order open, the page shows the first of
+  `orderMergeOptions` (an upcoming, not cancelled order) with a button that calls
+  `orderMergeById(orderId)`, which reopens it and adds the loose list. With an empty list the
+  button just reopens. From the ah-shoppinglist bundle; not exercised. Unknown whether it raises
+  `order.reopened` like `orderReopen` does. The extension's snapshots depend on that.
+
+## Bonus Box
+
+- `/bonus/bonusbox` renders on the server from `bonusPromotions(filterSet: WEB_BONUS_BOX)`,
+  which returns only activated deals (verified).
+- `filterSet: APP_BONUS_BOX` works with the web cookies and returns the whole box, with
+  `activationStatus` `ACTIVATABLE` or `ACTIVATED` (verified). Other `PromotionsFilterSet`
+  values: `APP_PERSONAL`, `APP_DIGITAL_SCRATCHING_REDEEMABLE`, `APP_DIGITAL_SCRATCHING_REDEEMED`,
+  `COUPON`, `FREE_DELIVERY`, `SPOTLIGHT`, `WEB_BONUS_PAGE`.
+- `input: { orderId }` returns only the week of that order's delivery, as the site does
+  (verified). `input: { periodStart, periodEnd }` (`YYYY-MM-DD`, Monday to Sunday) picks a week.
+  No input, or only `viewDate`, returns this week and next week (verified).
+- `/bonus/groep/<id>` shows "We kunnen deze aanbieding niet terugvinden" for a deal that isn't
+  activated (verified).
+- `bonusPersonalPromotionBundles { maximumActivations validityPeriod { start end } }` gives the
+  pick limit per week: 10 on Premium (verified).
+- Activate: `bonusActivatePersonalPromotion(externalId: Int!, startDate: String!) { status message }`.
+  The web bundles don't use it; the arguments come from a validation error on `/gql` (verified).
+  `externalId` is the promotion's `hqId`, not its `id`, and `startDate` its `periodStart`;
+  `status` is `SUCCESS` or `FAILED`. There is no way to deactivate. Works with the app login
+  (verified); the `hqId` mapping came from other AH clients
+  ([bonbonus](https://github.com/QuadDepo/bonbonus),
+  [albert-heijn-mcp](https://github.com/olekpuchka/albert-heijn-mcp)).
+- On `/gql` with the website's cookies it fails with `ACTIVATION_NOT_ALLOWED` (verified). It
+  needs the app login on `api.ah.nl/graphql`.
+
+## App login (api.ah.nl)
+
+From appie-go's `login.go` and `auth.go`. `src/background.js` does this.
+
+- Open `https://login.ah.nl/secure/oauth/authorize?client_id=appie-ios&response_type=code&redirect_uri=appie://login-exit`.
+  The request needs an `x-fraud-detection-installation-id` header (an uppercase UUID); AH then
+  adds it to the login page as `fdii=` (verified). Without it, the login ends on an "already
+  logged in" page instead of giving a code.
+- Being logged in on www.ah.nl doesn't help: the page asks for email, password and an hCaptcha
+  (verified).
+- After login, AH hands the page `appie://login-exit?code=...`, in a response header, an RSC
+  body or `ingelogd.json` (`pageProps.__N_REDIRECT`), or as a redirect of the authorize request.
+- `POST https://api.ah.nl/mobile-auth/v1/auth/token` `{ clientId, code }` returns
+  `access_token`, `refresh_token`, `expires_in`. Refresh: `.../auth/token/refresh`
+  `{ clientId, refreshToken }`.
+- api.ah.nl requests send `x-client-name: appie-ios`, `x-client-version`, `x-application: AHWEBSHOP`
+  and an `Appie/...` user agent. A plain extension `fetch()` (browser user agent, extension
+  `Origin`) got 403 even on `.../auth/token/anonymous` (verified). The extension now sets the
+  app user agent and drops `Origin`; with that, login and activation work (verified).
+
+```graphql
+bonusPromotions(filterSet: APP_BONUS_BOX, input: { orderId: 123 }) {
+  id title salesUnitSize activationStatus webPath
+  promotionLabels { ... on PantryPromotionLabel { topText centerText bottomText } }
+  images { url width }
+  price { now { amount } was { amount } }
+}
+```
 
 ## From appie-go
 

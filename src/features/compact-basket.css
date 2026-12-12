@@ -1,0 +1,20 @@
+/* AH's class names are hashed per build, so match on data-testid and the unhashed suffix. */
+
+.ahe-compact-basket [data-testid="myl-lane-product"] [data-testid="product-card-list-container"] {
+  min-height: 0;
+}
+
+.ahe-compact-basket [data-testid="myl-lane-product"] [class*="_listImageContainer"] {
+  width: 48px;
+  height: 48px;
+  padding: 4px;
+  align-self: center;
+}
+
+.ahe-compact-basket [data-testid="myl-lane-product"] [data-testid="product-card-text-container"] {
+  padding: 4px 0;
+}
+
+.ahe-compact-basket [data-testid="myl-lane-product"] [class*="_labelsContainer"] {
+  padding: 0;
+}

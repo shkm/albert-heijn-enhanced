@@ -2,131 +2,61 @@
   if (!(await ahe.isEnabled("order-status"))) return;
 
   const QUERY = `query aheOrders {
-    active: order { id state }
     orderFulfillments {
       result {
         orderId
-        isSubscriptionOrder
-        closingDateTime
         totalPrice { totalPrice { amount } }
-        orderLines { quantity product { title } }
+        orderLines { quantity }
         delivery { status }
       }
     }
   }`;
-
-  const BUNDLE_MINIMUM = 45;
-  const PREVIEW_TITLES = 3;
 
   const { el } = ahe;
   let orders = new Map();
 
   async function fetchOrders() {
     const data = await ahe.gql("aheOrders", QUERY);
-    const reopenedId = data.active?.state === "REOPENED" ? String(data.active.id) : null;
-
     return new Map(
-      data.orderFulfillments.result.map((f) => {
-        const id = String(f.orderId);
-        return [
-          id,
-          {
-            items: f.orderLines.reduce((sum, line) => sum + line.quantity, 0),
-            total: f.totalPrice.totalPrice.amount,
-            unfinished: id === reopenedId,
-            // Extra details only when nothing is open: then every upcoming order can be changed.
-            rich: reopenedId === null,
-            bundle: f.isSubscriptionOrder,
-            closing: new Date(f.closingDateTime),
-            titles: f.orderLines.map((line) => line.product.title),
-            deliveryStatus: f.delivery.status,
-          },
-        ];
-      }),
+      (data.orderFulfillments?.result ?? []).map((f) => [
+        String(f.orderId),
+        {
+          items: f.orderLines.reduce((sum, line) => sum + line.quantity, 0),
+          total: f.totalPrice.totalPrice.amount,
+          deliveryStatus: f.delivery.status,
+        },
+      ]),
     );
   }
 
-  // Returns [textColumn, orderId] per card. The status goes at the bottom of the column that
-  // holds the date and time, so it lines up with AH's own text.
-  // Slot picker: <li data-testid="order-slot-ID"><a>; /mijnbestellingen: <a href="/mijnbestellingen/ID">.
-  function findCards() {
-    const cards = [];
-    const add = (a, id) => {
-      const column = a?.querySelector("p")?.parentElement;
-      if (column) cards.push([column, id]);
-    };
-    for (const li of document.querySelectorAll('li[data-testid^="order-slot-"]')) {
-      add(li.querySelector("a"), li.dataset.testid.replace("order-slot-", ""));
-    }
-    for (const a of document.querySelectorAll('a[href^="/mijnbestellingen/"]')) {
-      const m = a.getAttribute("href").match(/^\/mijnbestellingen\/(\d+)$/);
-      if (m) add(a, m[1]);
-    }
-    return cards;
-  }
-
+  // Not only the active order is "not finished": AH leaves an order reopened when another is
+  // opened.
   function statusFor(order) {
-    if (order.deliveryStatus === "DELIVERED") return ["done", "Delivered"];
-    if (order.deliveryStatus === "CANCELLED") return ["done", "Cancelled"];
-    if (order.unfinished) return ["unfinished", "Not finished"];
-    if (order.items === 0) return ["empty", "Empty"];
-    return ["submitted", "Submitted"];
-  }
-
-  // 16px stroke icons drawn in currentColor.
-  const ICONS = {
-    submitted: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
-    unfinished: '<path d="M4 20h4L19 9l-4-4L4 16z"/>',
-    empty: '<circle cx="12" cy="12" r="8"/>',
-    done: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
-    clock: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4.5l3 2"/>',
-    alert: '<path d="M12 4l9 16H3z"/><path d="M12 10v4.5M12 17.5v.01"/>',
-  };
-
-  function icon(name) {
-    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    svg.setAttribute("viewBox", "0 0 24 24");
-    svg.setAttribute("aria-hidden", "true");
-    svg.classList.add("ahe-icon");
-    svg.innerHTML = ICONS[name];
-    return svg;
+    if (order.deliveryStatus === "DELIVERED") return ["done", "check", "Delivered"];
+    if (order.deliveryStatus === "CANCELLED") return ["done", "check", "Cancelled"];
+    if (order.deliveryStatus === "REOPENED") return ["unfinished", "pencil", "Not finished"];
+    if (order.items === 0) return ["empty", "circle", "Empty"];
+    return ["submitted", "check", "Submitted"];
   }
 
   function render(order) {
-    const [kind, label] = statusFor(order);
-    const root = el("div", `ahe-status ahe-status--${kind}`);
-    const summary = el("p", "ahe-status__line ahe-status__summary", el("span", "ahe-tag", icon(kind), label));
-    root.append(summary);
-
+    const [kind, iconName, label] = statusFor(order);
+    const summary = el(
+      "p",
+      "ahe-card-note__line ahe-status__summary",
+      el("span", "ahe-tag", ahe.icon(iconName), label),
+    );
     if (kind !== "empty") {
       const count = `${order.items} ${order.items === 1 ? "item" : "items"}`;
       summary.append(el("span", "ahe-status__meta", `${count} · €${order.total.toFixed(2)}`));
-
-      const upcoming = order.rich && kind !== "done";
-      if (upcoming && order.titles.length > 0) {
-        const more = order.titles.length - PREVIEW_TITLES;
-        const titles = order.titles.slice(0, PREVIEW_TITLES).join(", ") + (more > 0 ? ` +${more} more` : "");
-        root.append(el("p", "ahe-status__line ahe-status__preview", titles));
-      }
-      if (upcoming && order.closing > new Date()) {
-        root.append(
-          el("p", "ahe-status__line ahe-status__deadline", icon("clock"), `Edit until ${ahe.formatDeadline(order.closing)}`),
-        );
-      }
-      if (upcoming && order.bundle && order.total < BUNDLE_MINIMUM) {
-        const short = (BUNDLE_MINIMUM - order.total).toFixed(2);
-        root.append(
-          el("p", "ahe-status__line ahe-status__warning", icon("alert"), `€${short} below the €${BUNDLE_MINIMUM} minimum`),
-        );
-      }
     }
-
+    const root = el("div", `ahe-card-note ahe-status ahe-status--${kind}`, summary);
     root.dataset.aheKey = root.textContent;
     return root;
   }
 
   function annotate() {
-    for (const [column, id] of findCards()) {
+    for (const [column, id] of ahe.orderCards()) {
       const order = orders.get(id);
       if (!order) continue;
 
@@ -134,7 +64,8 @@
       const existing = column.querySelector(":scope > .ahe-status");
       if (existing?.dataset.aheKey === next.dataset.aheKey) continue;
       existing?.remove();
-      column.append(next);
+      // Above order-card-details' notes, if those are on.
+      column.insertBefore(next, column.querySelector(":scope > .ahe-details"));
     }
   }
 

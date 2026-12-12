@@ -1,35 +1,114 @@
-// Shown on the options page. Each id matches a file in src/features.
+// Shown on the options page, grouped by category. Most ids match a file in src/features; the
+// hide-* ones all live in hide-sections.js. splitFrom: the feature this one was part of; until
+// it's set itself, it follows that feature's setting. off: starts disabled.
 const FEATURES = [
   {
     id: "order-status",
-    description:
-      "Shows each order's status, item count and total on its card. When no order is open " +
-      "for changes, also shows the edit deadline, how far a Bezorgbundel order is below the " +
-      "€45 minimum, and the first few products.",
+    category: "Orders",
+    description: "Shows each order's status (submitted, not finished, empty), item count and total on its card.",
   },
   {
-    id: "basket-changes",
+    id: "order-card-details",
+    category: "Orders",
+    splitFrom: "order-status",
     description:
-      "While you change an order, shows what you added, removed and changed since you " +
-      "submitted it, and the price difference.",
-  },
-  {
-    id: "leave-warning",
-    description:
-      "Asks for confirmation when you leave ah.nl while an order has unfinished changes, and " +
-      "if you stay or leave the page unused for 3 minutes, explains which order, what changed and " +
-        "the deadline.",
+      "When no order is open for changes, also shows on each upcoming order card the edit " +
+      "deadline, how far a Bezorgbundel order is below the €45 minimum, and the first few products.",
   },
   {
     id: "order-switcher",
+    category: "Orders",
     description:
       "While you change an order, adds a \"Your orders\" button to the header that lists your " +
       "upcoming orders and switches to another one, optionally adding what you added to the other order.",
   },
   {
+    id: "leave-warning",
+    category: "Orders",
+    description:
+      "Asks for confirmation when you leave ah.nl while an order has unfinished changes, and if " +
+      "you stay, explains which order, what changed and the deadline.",
+  },
+  {
+    id: "idle-reminder",
+    category: "Orders",
+    splitFrom: "leave-warning",
+    description:
+      "When ah.nl has been unused for 3 minutes while an order has unfinished changes, shows " +
+      "which order, what changed and the deadline, and puts it in the tab title.",
+  },
+  {
+    id: "basket-changes",
+    category: "Winkelmandje",
+    description:
+      "While you change an order, shows what you added, removed and changed since you " +
+      "submitted it, and the price difference.",
+  },
+  {
+    id: "compact-basket",
+    category: "Winkelmandje",
+    description: "Makes each product line in the winkelmandje shorter, so more fit on screen.",
+  },
+  {
+    id: "bonus-box",
+    category: "Bonus Box",
+    description:
+      "On the Mijn Bonus Box page, also shows the deals you haven't activated yet for the week " +
+      "of the order you're changing, and how many picks are left.",
+  },
+  {
+    id: "bonus-box-activate",
+    category: "Bonus Box",
+    splitFrom: "bonus-box",
+    description:
+      "Adds an Activate button to those deals. Needs a one-time login with AH's app login, " +
+      "because AH only lets its app activate deals.",
+  },
+  {
+    id: "products-menu",
+    category: "Producten",
+    description:
+      "Adds a sidebar to the Producten pages that lists the product categories, opened to the " +
+      "category of the page you're on.",
+  },
+  {
     id: "persistent-filters",
+    category: "Producten",
     description:
       "Remembers the diet and allergy filters you pick and applies them when you open another " +
       "category, where it offers them.",
   },
+  {
+    id: "hide-onze-shops",
+    category: "Hide sections",
+    off: true,
+    description: "Hides the \"Onze shops\" section, on every page.",
+  },
+  {
+    id: "hide-marketing-carousel",
+    category: "Hide sections",
+    off: true,
+    description: "Hides the big banner carousel at the top of pages such as the front page and Bonus.",
+  },
+  {
+    id: "hide-recipe-lane",
+    category: "Hide sections",
+    off: true,
+    description: "Hides the recipes lane on the front page.",
+  },
+  {
+    id: "hide-uitgebreid-shoppen",
+    category: "Hide sections",
+    off: true,
+    description: "Hides the \"Uitgebreid shoppen\" section on the front page.",
+  },
 ];
+
+// `options` holds the stored feature:<id> values.
+function featureEnabled(id, options) {
+  const own = options[`feature:${id}`];
+  if (own !== undefined) return own !== false;
+  const feature = FEATURES.find((f) => f.id === id);
+  if (feature?.splitFrom) return featureEnabled(feature.splitFrom, options);
+  return !feature?.off;
+}

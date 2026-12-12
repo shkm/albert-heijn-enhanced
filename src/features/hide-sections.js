@@ -1,0 +1,37 @@
+// Runs at document_start, before core.js, so sections are hidden as they arrive instead of after
+// the page loads. Sections without a data-testid are found by their title.
+const HIDDEN_SECTIONS = [
+  { id: "hide-onze-shops", heading: "Onze shops" },
+  { id: "hide-marketing-carousel", testid: "marketing-carousel" },
+  { id: "hide-recipe-lane", testid: "recipe-lane", frontPageOnly: true },
+  { id: "hide-uitgebreid-shoppen", heading: "Uitgebreid shoppen", frontPageOnly: true },
+];
+
+(async () => {
+  const options = await chrome.storage.sync.get(null);
+  const enabled = HIDDEN_SECTIONS.filter(({ id }) => featureEnabled(id, options));
+  if (!enabled.length) return;
+
+  function sectionsOf({ testid, heading }) {
+    if (testid) return [...document.querySelectorAll(`[data-testid="${testid}"]`)];
+    return [...document.querySelectorAll("h1, h2, h3")]
+      .filter((h) => h.textContent.trim() === heading)
+      // The section is the nearest AH grid around the title; its class names are hashed.
+      .map((h) => h.closest('[class*="_direction-"]'))
+      .filter(Boolean);
+  }
+
+  function hide() {
+    for (const section of enabled) {
+      if (section.frontPageOnly && location.pathname !== "/") continue;
+      for (const el of sectionsOf(section)) {
+        // Each section has its own wrapper with spacing; hide that too.
+        const target = el.parentElement.childElementCount === 1 ? el.parentElement : el;
+        target.style.display = "none";
+      }
+    }
+  }
+
+  hide();
+  new MutationObserver(hide).observe(document.documentElement, { childList: true, subtree: true });
+})();

@@ -10,11 +10,9 @@
 
   // Without a matching snapshot the changes are unknown: null, not [].
   async function load() {
-    const orders = await ahe.loadOrders();
-    const snapshots = await ahe.updateSnapshots(orders);
+    const { orders, snapshots } = await ahe.orderState();
     const current = orders.find((o) => o.active);
-    const snapshot = current && snapshots[current.id];
-    const changes = ahe.snapshotMatches(current ?? {}, snapshot) ? ahe.diff(snapshot.lines, current.lines) : null;
+    const changes = current ? ahe.changesOf(current, snapshots) : null;
     const now = new Date();
     const upcoming = orders
       .filter((o) => o.closing > now)
@@ -115,13 +113,15 @@
 
     const count = `${items.length} ${items.length === 1 ? "product" : "products"}`;
     const skipped = items.length < changes.length ? " Removed or lowered products aren't moved." : "";
+    const moved = ahe.changesView(items.map((i) => ({ title: i.title, was: 0, now: i.quantity })));
+    moved.classList.add("ahe-dialog__receipt");
     body.replaceChildren(
       el(
         "p",
         "ahe-dialog__note",
         `You added ${count} to ${slotLabel(current)}. Add them to ${slotLabel(target)} too?${skipped}`,
       ),
-      el("ul", "ahe-dialog__changes", ...items.map((i) => el("li", "", `${i.title}: +${i.quantity}`))),
+      moved,
       el(
         "div",
         "ahe-dialog__actions",
@@ -213,5 +213,7 @@
   }
 
   ahe.watchPage(refresh, place);
+  // AH's own reopen button on /mijnlijst and "Stoppen met wijzigen" don't change the URL.
+  ahe.onBasketChange(refresh);
   refresh();
 })();

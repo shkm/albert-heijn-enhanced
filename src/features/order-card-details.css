@@ -1,0 +1,18 @@
+/* Colours come from AH's own design tokens so light and dark mode both match. */
+
+/* Directly under order-status's line when both are on. */
+.ahe-status + .ahe-details {
+  margin-top: 4px;
+}
+
+.ahe-details .ahe-details__preview {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.ahe-details .ahe-details__warning {
+  color: var(--color-feedback-attention-default, #ff7900);
+  font-weight: 700;
+}
