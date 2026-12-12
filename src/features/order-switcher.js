@@ -196,15 +196,16 @@
 
   // AH renders its "Online bestellen" item on the server, then removes it once it sees an order
   // is open. A copy goes back in its place straight away, so the header doesn't change.
-  let ownCopy = null;
+  // order-switcher-keep.js holds on to the item from before this script ran.
+  let ownItem = globalThis.aheOrderLink;
 
   function standIn() {
     let li;
-    if (ownCopy) {
-      li = ownCopy.cloneNode(true);
+    if (ownItem) {
+      li = ownItem.cloneNode(true);
       li.removeAttribute("data-testid");
     } else {
-      // AH removed its item before this script ran.
+      // Only if the server sent no item at all.
       const link = el("a", "ahe-switch-nav__link", "Online bestellen");
       link.href = ORDERING;
       li = el("li", "ahe-switch-nav", link);
@@ -219,7 +220,7 @@
     const own = menu.querySelector(`:scope > ${OWN}`);
     const ours = menu.querySelector(":scope > [data-ahe-order-link]");
     if (own) {
-      ownCopy = own.cloneNode(true);
+      ownItem = own;
       ours?.remove();
     } else if (!ours) {
       menu.prepend(standIn());
