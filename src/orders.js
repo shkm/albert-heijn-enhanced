@@ -62,20 +62,21 @@
     );
   }
 
-  // Returns [container, insertBefore, orderId] per card.
-  // Slot picker: <li data-testid="order-slot-ID"><a>…<footer>; status goes above the footer.
-  // /mijnbestellingen: <a href="/mijnbestellingen/ID"> is a flex row; status goes under the
-  // text column (the parent of the <p> lines) so multi-line details have room.
+  // Returns [textColumn, orderId] per card. The status goes at the bottom of the column that
+  // holds the date and time, so it lines up with AH's own text.
+  // Slot picker: <li data-testid="order-slot-ID"><a>; /mijnbestellingen: <a href="/mijnbestellingen/ID">.
   function findCards() {
     const cards = [];
+    const add = (a, id) => {
+      const column = a?.querySelector("p")?.parentElement;
+      if (column) cards.push([column, id]);
+    };
     for (const li of document.querySelectorAll('li[data-testid^="order-slot-"]')) {
-      const a = li.querySelector("a");
-      if (a) cards.push([a, a.querySelector(":scope > footer"), li.dataset.testid.replace("order-slot-", "")]);
+      add(li.querySelector("a"), li.dataset.testid.replace("order-slot-", ""));
     }
     for (const a of document.querySelectorAll('a[href^="/mijnbestellingen/"]')) {
       const m = a.getAttribute("href").match(/^\/mijnbestellingen\/(\d+)$/);
-      const text = a.querySelector("p")?.parentElement;
-      if (m && text) cards.push([text, null, m[1]]);
+      if (m) add(a, m[1]);
     }
     return cards;
   }
@@ -88,17 +89,16 @@
     return ["submitted", "Submitted"];
   }
 
-  function span(className, text) {
-    const el = document.createElement("span");
-    el.className = className;
-    el.textContent = text;
+  function line(className, ...children) {
+    const el = document.createElement("p");
+    el.className = `ahe-status__line ${className}`;
+    el.append(...children);
     return el;
   }
 
-  function line(...children) {
-    const el = document.createElement("div");
-    el.className = "ahe-status__line";
-    el.append(...children);
+  function strong(text) {
+    const el = document.createElement("strong");
+    el.textContent = text;
     return el;
   }
 
@@ -107,44 +107,45 @@
     const el = document.createElement("div");
     el.className = `ahe-status ahe-status--${kind}`;
 
-    const pills = [];
-    const upcoming = order.rich && kind !== "done";
-    if (upcoming && order.bundle) pills.push(span("ahe-status__pill ahe-status__pill--bundle", "Bezorgbundel"));
-    pills.push(span("ahe-status__pill", label));
+    if (kind === "empty") {
+      el.append(line("ahe-status__summary", strong(label)));
+    } else {
+      const count = `${order.items} ${order.items === 1 ? "item" : "items"}`;
+      el.append(line("ahe-status__summary", strong(label), ` · ${count} · €${order.total.toFixed(2)}`));
 
-    let details = `${order.items} ${order.items === 1 ? "item" : "items"} · €${order.total.toFixed(2)}`;
-    if (upcoming && order.bundle && order.total < BUNDLE_MINIMUM) {
-      details += ` · €${(BUNDLE_MINIMUM - order.total).toFixed(2)} below minimum`;
+      const upcoming = order.rich && kind !== "done";
+      if (upcoming && order.titles.length > 0) {
+        const more = order.titles.length - PREVIEW_TITLES;
+        el.append(
+          line(
+            "ahe-status__preview",
+            order.titles.slice(0, PREVIEW_TITLES).join(", ") + (more > 0 ? ` +${more} more` : ""),
+          ),
+        );
+      }
+      if (upcoming && order.closing > new Date()) {
+        el.append(line("ahe-status__muted", `Edit until ${deadlineFormat.format(order.closing)}`));
+      }
+      if (upcoming && order.bundle && order.total < BUNDLE_MINIMUM) {
+        const short = (BUNDLE_MINIMUM - order.total).toFixed(2);
+        el.append(line("ahe-status__warning", `€${short} below the €${BUNDLE_MINIMUM} minimum`));
+      }
     }
-    el.append(line(...pills, span("ahe-status__details", details)));
 
-    if (upcoming && order.closing > new Date()) {
-      el.append(line(span("ahe-status__details", `Edit until ${deadlineFormat.format(order.closing)}`)));
-    }
-
-    if (upcoming && order.titles.length > 0) {
-      const preview = line(
-        span("ahe-status__details ahe-status__preview", order.titles.slice(0, PREVIEW_TITLES).join(", ")),
-      );
-      const more = order.titles.length - PREVIEW_TITLES;
-      if (more > 0) preview.append(span("ahe-status__details", `+${more} more`));
-      el.append(preview);
-    }
-
-    el.dataset.aheKey = `${kind}|${el.textContent}`;
+    el.dataset.aheKey = el.textContent;
     return el;
   }
 
   function annotate() {
-    for (const [container, before, id] of findCards()) {
+    for (const [column, id] of findCards()) {
       const order = orders.get(id);
       if (!order) continue;
 
       const next = render(order);
-      const existing = container.querySelector(":scope > .ahe-status");
+      const existing = column.querySelector(":scope > .ahe-status");
       if (existing?.dataset.aheKey === next.dataset.aheKey) continue;
       existing?.remove();
-      container.insertBefore(next, before);
+      column.append(next);
     }
   }
 

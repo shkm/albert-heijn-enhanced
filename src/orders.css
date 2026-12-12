@@ -1,53 +1,43 @@
+/* Colours come from AH's own design tokens so light and dark mode both match. */
 .ahe-status {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  margin-top: 6px;
-  /* Don't let the long product preview widen AH's card. */
+  margin-top: 8px;
+  /* Take the width of AH's text column instead of stretching the card. */
   contain: inline-size;
+}
+
+/* Slot picker: the date column is only as wide as the date, so let it and its wrapper grow. */
+li[data-testid^="order-slot-"] :has(> .ahe-status),
+li[data-testid^="order-slot-"] :has(> * > .ahe-status) {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.ahe-status .ahe-status__line {
+  margin: 0;
   font-size: 14px;
   line-height: 20px;
+  color: var(--color-foreground-secondary-default, inherit);
 }
 
-li[data-testid^="order-slot-"] .ahe-status {
-  margin-top: 0;
-  padding: 6px 16px 10px 56px;
+.ahe-status__summary strong {
+  font-weight: 700;
 }
 
-.ahe-status__line {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+.ahe-status--submitted .ahe-status__summary strong {
+  color: var(--color-foreground-primary-default, inherit);
 }
 
-.ahe-status__line > * {
-  flex-shrink: 0;
+.ahe-status--unfinished .ahe-status__summary strong,
+.ahe-status .ahe-status__warning {
+  color: var(--color-feedback-attention-default, #bd5800);
 }
 
 .ahe-status .ahe-status__preview {
-  flex-shrink: 1;
-}
-
-.ahe-status__preview {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
 }
-
-.ahe-status__pill {
-  padding: 1px 8px;
-  border-radius: 999px;
-  font-weight: 600;
-  font-size: 12px;
-  color: #fff;
-}
-
-.ahe-status__details {
-  opacity: 0.8;
-}
-
-.ahe-status--submitted .ahe-status__pill { background: #2e7d32; }
-.ahe-status--unfinished .ahe-status__pill { background: #e65100; }
-.ahe-status--empty .ahe-status__pill,
-.ahe-status--done .ahe-status__pill { background: #757575; }
-.ahe-status .ahe-status__pill--bundle { background: #1565c0; }
