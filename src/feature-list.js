@@ -72,6 +72,13 @@ const FEATURES = [
       "category of the page you're on.",
   },
   {
+    id: "breadcrumb-menus",
+    category: "Producten",
+    description:
+      "Shows the categories under a breadcrumb when you hover over it, so you can go to " +
+      "another category without going back first.",
+  },
+  {
     id: "persistent-filters",
     category: "Producten",
     description:

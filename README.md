@@ -41,6 +41,10 @@ Browser extension that makes ah.nl less annoying.
   bottom left. AH only puts these on its category pages, so the extension reads them from there
   in the background, one page at a time: the first two levels after a page loads, the next
   level when you open one. They are kept for a day.
+- `breadcrumb-menus`: hovering over or focusing a breadcrumb (Producten or a category) shows the
+  categories under it, the one on the current path in bold. It shares the loaded categories
+  with `products-menu`, but works without it; it loads the levels of the current path in the
+  background.
 - `persistent-filters`: diet and allergy filters (Dieet, Allergie) stay picked: clicking a
   category link applies the ones you picked before, skipping those the category doesn't offer.
   AH combines filters with AND, so picking several can still leave few or no products.

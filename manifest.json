@@ -37,6 +37,7 @@
       "matches": ["https://www.ah.nl/*"],
       "js": [
         "src/core.js",
+        "src/product-categories.js",
         "src/features/order-status.js",
         "src/features/order-card-details.js",
         "src/features/basket-changes.js",
@@ -47,6 +48,7 @@
         "src/features/bonus-box.js",
         "src/features/bonus-box-activate.js",
         "src/features/products-menu.js",
+        "src/features/breadcrumb-menus.js",
         "src/features/persistent-filters.js",
         "src/features/compact-filters.js"
       ],
@@ -60,6 +62,7 @@
         "src/features/bonus-box.css",
         "src/features/bonus-box-activate.css",
         "src/features/products-menu.css",
+        "src/features/breadcrumb-menus.css",
         "src/features/compact-filters.css"
       ],
       "run_at": "document_idle"
