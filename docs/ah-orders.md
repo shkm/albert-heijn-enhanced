@@ -80,6 +80,29 @@ basketItemsUpdate(items: [{ id, quantity }])   # absolute quantity
 basketItemsDelete(items: [{ id }])
 ```
 
+## From appie-go
+
+[appie-go](https://github.com/gwillem/appie-go) is a Go client for AH's mobile API
+(`api.ah.nl/graphql`, bearer token instead of cookies). Field names match `/gql`, so it is most
+likely the same schema. Nothing below has been tried against `/gql` yet.
+
+- Introspection works on the mobile endpoint. Their dump,
+  [`doc/graphql-schema-20260118.md`](https://github.com/gwillem/appie-go/blob/main/doc/graphql-schema-20260118.md),
+  is the best field reference we have. It lacks arguments, list types and enum values.
+- `orderRevert(id: Int!) { status errorMessage }` reverts a reopened order to its submitted
+  version, by id. appie-go calls it after `orderReopen` to stop the order being the active one.
+  The web bundles use `orderActiveDelete` (no id) instead.
+- `Order` also has `submitted`, `lastUserChangeTime`, `isExpired`, `submitValidation`,
+  `minimumValue` and `productsClosingTime`.
+- `Fulfillment` also has `reopenable`, `modifiable`, `cancellable`, `isAfterCutOff`,
+  `statusCode`, `statusDescription` and `cancellationReason`.
+- `orderFulfillments(status: OPEN)` returns only upcoming orders.
+- `orderValueLimits(orderId: Int!) { minimumOrderValue { amount } submittable }` is AH's own
+  minimum-value check. Could replace the hardcoded €45 Bezorgbundel minimum.
+- `BasketItem` also has `allocatedQuantity` and `isClosed`.
+- The active order sets the delivery date AH uses to decide which bonus offers apply. Leaving
+  an order reopened can show the wrong offers.
+
 ## Consequences for the extension
 
 - Switching orders = revert or finish the active one, then `orderReopen` the other one.
