@@ -7,7 +7,7 @@ globalThis.ahe = {
     return options[key] !== false;
   },
 
-  async gql(operationName, query) {
+  async gql(operationName, query, variables) {
     const res = await fetch("/gql", {
       method: "POST",
       credentials: "include",
@@ -16,10 +16,85 @@ globalThis.ahe = {
         "x-client-name": "ah-orders",
         "x-client-platform-type": "Web",
       },
-      body: JSON.stringify({ operationName, query }),
+      body: JSON.stringify({ operationName, query, variables }),
     });
     const { data } = await res.json();
     return data;
+  },
+
+  // Submitted and reopened orders, with lines summed per product.
+  async loadOrders() {
+    const { orderFulfillments } = await ahe.gql(
+      "aheOrderLines",
+      `query aheOrderLines {
+        orderFulfillments {
+          result {
+            orderId
+            closingDateTime
+            totalPrice { totalPrice { amount } }
+            orderLines { quantity product { id title } }
+            delivery { status slot { date timeDisplay } }
+          }
+        }
+      }`,
+    );
+    const open = orderFulfillments.result.filter(
+      (f) => f.delivery.status === "SUBMITTED" || f.delivery.status === "REOPENED",
+    );
+    if (open.length === 0) return [];
+
+    const fields = open.map((f) => `o${f.orderId}: order(id: ${f.orderId}) { reopened }`);
+    const counts = await ahe.gql("aheReopenCounts", `query aheReopenCounts { ${fields.join(" ")} }`);
+
+    return open.map((f) => {
+      const lines = {};
+      for (const { quantity, product } of f.orderLines) {
+        lines[product.id] ??= { title: product.title, quantity: 0 };
+        lines[product.id].quantity += quantity;
+      }
+      return {
+        id: String(f.orderId),
+        state: f.delivery.status,
+        reopened: counts[`o${f.orderId}`]?.reopened,
+        closing: new Date(f.closingDateTime),
+        slot: f.delivery.slot,
+        total: f.totalPrice.totalPrice.amount,
+        lines,
+      };
+    });
+  },
+
+  // AH's API only returns the draft of a reopened order, so we save each submitted order's lines
+  // ourselves. Replace snapshots of submitted orders, keep those of the reopened order, drop the rest.
+  async updateSnapshots(orders) {
+    const { snapshots: old = {} } = await chrome.storage.local.get("snapshots");
+    const snapshots = {};
+    for (const order of orders) {
+      if (order.state === "SUBMITTED") {
+        snapshots[order.id] = { reopened: order.reopened, total: order.total, lines: order.lines };
+      } else if (old[order.id]) {
+        snapshots[order.id] = old[order.id];
+      }
+    }
+    await chrome.storage.local.set({ snapshots });
+    return snapshots;
+  },
+
+  // reopened counts reopens: the snapshot belongs to the version that was reopened only if the
+  // count went up by exactly one. Otherwise it was submitted and reopened elsewhere.
+  snapshotMatches(order, snapshot) {
+    return snapshot != null && snapshot.reopened + 1 === order.reopened;
+  },
+
+  diff(before, after) {
+    const ids = new Set([...Object.keys(before), ...Object.keys(after)]);
+    const changes = [];
+    for (const id of ids) {
+      const was = before[id]?.quantity ?? 0;
+      const now = after[id]?.quantity ?? 0;
+      if (was !== now) changes.push({ id, title: (after[id] ?? before[id]).title, was, now });
+    }
+    return changes.sort((a, b) => a.title.localeCompare(b.title));
   },
 
   el(tag, className, ...children) {

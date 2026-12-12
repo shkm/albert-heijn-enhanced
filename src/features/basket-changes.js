@@ -1,76 +1,11 @@
-// AH's API only returns the draft of a reopened order, so we save each submitted order's lines
-// ourselves and diff the basket against that snapshot.
+// Diffs the reopened order against the snapshot core.js saved while it was submitted.
 (async () => {
   if (!(await ahe.isEnabled("basket-changes"))) return;
 
-  const FULFILLMENTS = `query aheBasketDiff {
-    orderFulfillments {
-      result {
-        orderId
-        totalPrice { totalPrice { amount } }
-        orderLines { quantity product { id title } }
-        delivery { status }
-      }
-    }
-  }`;
-
-  const { gql, el } = ahe;
+  const { el } = ahe;
   let view = null;
   let latestRequest = 0;
   let refreshTimer = null;
-
-  // Submitted and reopened orders, with lines summed per product.
-  async function loadOrders() {
-    const { orderFulfillments } = await gql("aheBasketDiff", FULFILLMENTS);
-    const open = orderFulfillments.result.filter(
-      (f) => f.delivery.status === "SUBMITTED" || f.delivery.status === "REOPENED",
-    );
-    if (open.length === 0) return [];
-
-    const fields = open.map((f) => `o${f.orderId}: order(id: ${f.orderId}) { reopened }`);
-    const counts = await gql("aheReopenCounts", `query aheReopenCounts { ${fields.join(" ")} }`);
-
-    return open.map((f) => {
-      const lines = {};
-      for (const { quantity, product } of f.orderLines) {
-        lines[product.id] ??= { title: product.title, quantity: 0 };
-        lines[product.id].quantity += quantity;
-      }
-      return {
-        id: String(f.orderId),
-        state: f.delivery.status,
-        reopened: counts[`o${f.orderId}`]?.reopened,
-        total: f.totalPrice.totalPrice.amount,
-        lines,
-      };
-    });
-  }
-
-  // Replace snapshots of submitted orders, keep those of the reopened order, drop the rest.
-  async function updateSnapshots(orders) {
-    const { snapshots: old = {} } = await chrome.storage.local.get("snapshots");
-    const snapshots = {};
-    for (const order of orders) {
-      if (order.state === "SUBMITTED") {
-        snapshots[order.id] = { reopened: order.reopened, total: order.total, lines: order.lines };
-      } else if (old[order.id]) {
-        snapshots[order.id] = old[order.id];
-      }
-    }
-    await chrome.storage.local.set({ snapshots });
-    return snapshots;
-  }
-
-  function diff(before, after) {
-    const ids = new Set([...Object.keys(before), ...Object.keys(after)]);
-    const changes = [];
-    for (const id of ids) {
-      const was = before[id]?.quantity ?? 0;
-      const now = after[id]?.quantity ?? 0;
-      if (was !== now) changes.push({ title: (after[id] ?? before[id]).title, was, now });
-    }
-    return changes.sort((a, b) => a.title.localeCompare(b.title));
-  }
 
   const euro = (amount) => `€${Math.abs(amount).toFixed(2)}`;
 
@@ -93,9 +28,7 @@
   function render(order, snapshot) {
     const panel = el("section", "ahe-diff", el("h2", "ahe-diff__title", "Changes since you submitted"));
 
-    // reopened counts reopens: the snapshot belongs to the version that was reopened only if
-    // the count went up by exactly one. Otherwise it was submitted and reopened elsewhere.
-    if (!snapshot || snapshot.reopened + 1 !== order.reopened) {
+    if (!ahe.snapshotMatches(order, snapshot)) {
       panel.append(
         el(
           "p",
@@ -111,7 +44,7 @@
     // which just repeats the basket.
     if (Object.keys(snapshot.lines).length === 0) return null;
 
-    const changes = diff(snapshot.lines, order.lines);
+    const changes = ahe.diff(snapshot.lines, order.lines);
     if (changes.length === 0) {
       panel.append(el("p", "ahe-diff__note", "No changes yet."));
       return panel;
@@ -167,8 +100,8 @@
   async function refresh() {
     const request = ++latestRequest;
     try {
-      const orders = await loadOrders();
-      const snapshots = await updateSnapshots(orders);
+      const orders = await ahe.loadOrders();
+      const snapshots = await ahe.updateSnapshots(orders);
       if (request !== latestRequest) return;
 
       const reopened = orders.find((o) => o.state === "REOPENED");
