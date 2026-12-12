@@ -34,6 +34,15 @@
   background: var(--color-background-secondary-default, #f3f6f8);
 }
 
+.ahe-switch__row--auto {
+  opacity: 0.55;
+}
+
+.ahe-switch__row--auto:hover,
+.ahe-switch__row--auto:focus-within {
+  opacity: 1;
+}
+
 .ahe-switch__order {
   display: flex;
   flex: 1;

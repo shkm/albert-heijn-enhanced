@@ -151,6 +151,11 @@
     for (const order of state.upcoming) {
       const items = Object.values(order.lines).reduce((sum, line) => sum + line.quantity, 0);
       const isCurrent = order === state.current;
+      // Bezorgbundel creates orders by itself; until something is added they're just a slot.
+      const auto = order.bundle && items === 0 && !isCurrent;
+      const meta = auto
+        ? "Created by Bezorgbundel · empty"
+        : `${items} ${items === 1 ? "item" : "items"} · €${order.total.toFixed(2)}`;
       const action = isCurrent
         ? el("span", "ahe-switch__current", "Open")
         : ahe.button("Switch", false, () => {
@@ -164,13 +169,8 @@
       list.append(
         el(
           "li",
-          `ahe-switch__row${isCurrent ? " ahe-switch__row--current" : ""}`,
-          el(
-            "div",
-            "ahe-switch__order",
-            el("span", "ahe-switch__slot", slotLabel(order)),
-            el("span", "ahe-switch__meta", `${items} ${items === 1 ? "item" : "items"} · €${order.total.toFixed(2)}`),
-          ),
+          `ahe-switch__row${isCurrent ? " ahe-switch__row--current" : ""}${auto ? " ahe-switch__row--auto" : ""}`,
+          el("div", "ahe-switch__order", el("span", "ahe-switch__slot", slotLabel(order)), el("span", "ahe-switch__meta", meta)),
           action,
         ),
       );

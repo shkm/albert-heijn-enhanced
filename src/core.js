@@ -31,6 +31,7 @@ globalThis.ahe = {
           result {
             orderId
             closingDateTime
+            isSubscriptionOrder
             totalPrice { totalPrice { amount } }
             orderLines { quantity product { id title } }
             delivery { status slot { date timeDisplay } }
@@ -57,6 +58,7 @@ globalThis.ahe = {
         state: f.delivery.status,
         reopened: counts[`o${f.orderId}`]?.reopened,
         closing: new Date(f.closingDateTime),
+        bundle: f.isSubscriptionOrder,
         slot: f.delivery.slot,
         total: f.totalPrice.totalPrice.amount,
         lines,
