@@ -17,14 +17,6 @@
 
   const BUNDLE_MINIMUM = 45;
   const PREVIEW_TITLES = 3;
-  const deadlineFormat = new Intl.DateTimeFormat("en-GB", {
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-    timeZone: "Europe/Amsterdam",
-  });
 
   const { el } = ahe;
   let orders = new Map();
@@ -118,7 +110,7 @@
       }
       if (upcoming && order.closing > new Date()) {
         root.append(
-          el("p", "ahe-status__line ahe-status__deadline", icon("clock"), `Edit until ${deadlineFormat.format(order.closing)}`),
+          el("p", "ahe-status__line ahe-status__deadline", icon("clock"), `Edit until ${ahe.formatDeadline(order.closing)}`),
         );
       }
       if (upcoming && order.bundle && order.total < BUNDLE_MINIMUM) {

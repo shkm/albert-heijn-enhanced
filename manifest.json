@@ -19,9 +19,15 @@
         "src/core.js",
         "src/features/order-status.js",
         "src/features/basket-changes.js",
-        "src/features/leave-warning.js"
+        "src/features/leave-warning.js",
+        "src/features/order-switcher.js"
       ],
-      "css": ["src/features/order-status.css", "src/features/basket-changes.css"],
+      "css": [
+        "src/core.css",
+        "src/features/order-status.css",
+        "src/features/basket-changes.css",
+        "src/features/order-switcher.css"
+      ],
       "run_at": "document_idle"
     }
   ],

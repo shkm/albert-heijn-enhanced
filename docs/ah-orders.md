@@ -68,17 +68,21 @@ orderFulfillments { result {
 # Active order, or one by id (verified)
 order(id: Int) { id state reopened orderLines { quantity product { id title } } }
 
-# State changes (from bundles, not yet exercised)
-orderReopen(id: Int!) { status }          # SUCCESS / FAILED
-orderActiveDelete { status }              # revert reopened / release new
-orderCancel(id: Int!) { status }          # cancel a submitted order
-orderMergeById(orderId: Int!) { canChangeDelivery }  # slot picker: add basket to existing order
+# State changes
+orderReopen(id: Int!) { status }          # SUCCESS / FAILED (verified)
+orderActiveDelete { status }              # revert reopened (verified) / release new
+orderCancel(id: Int!) { status }          # cancel a submitted order (not exercised)
+orderMergeById(orderId: Int!) { canChangeDelivery }  # slot picker: add basket to existing order (not exercised)
 
-# Edit the active order (from bundles, not yet exercised)
+# Edit the active order (verified; input types BasketMutation / BasketDelete)
 basketItemsAdd(items: [{ id: <productId>, quantity: n }])
 basketItemsUpdate(items: [{ id, quantity }])   # absolute quantity
 basketItemsDelete(items: [{ id }])
 ```
+
+- With no order open, `basket` still holds a loose list. Reopening an order doesn't merge it
+  into the order (verified), but changing a product's quantity in the open order also set that
+  product's quantity in the loose list (seen once, for a product that was in both).
 
 ## From appie-go
 
@@ -105,7 +109,8 @@ likely the same schema. Nothing below has been tried against `/gql` yet.
 
 ## Consequences for the extension
 
-- Switching orders = revert or finish the active one, then `orderReopen` the other one.
+- Switching orders = revert or finish the active one, then `orderReopen` the other one
+  (verified: `orderActiveDelete` then `orderReopen` works without a page load in between).
   Reverting loses changes, so the extension must say so.
 - Moving items from A to B can't be one atomic action: each order has to be reopened, edited and
   checked out in turn. What can be automated: reading A's lines, adding them to the active
