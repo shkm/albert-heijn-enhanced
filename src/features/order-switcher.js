@@ -113,13 +113,15 @@
 
     const count = `${items.length} ${items.length === 1 ? "product" : "products"}`;
     const skipped = items.length < changes.length ? " Removed or lowered products aren't moved." : "";
+    const moved = ahe.changesView(items.map((i) => ({ title: i.title, was: 0, now: i.quantity })));
+    moved.classList.add("ahe-dialog__receipt");
     body.replaceChildren(
       el(
         "p",
         "ahe-dialog__note",
         `You added ${count} to ${slotLabel(current)}. Add them to ${slotLabel(target)} too?${skipped}`,
       ),
-      el("ul", "ahe-dialog__changes", ...items.map((i) => el("li", "", `${i.title}: +${i.quantity}`))),
+      moved,
       el(
         "div",
         "ahe-dialog__actions",

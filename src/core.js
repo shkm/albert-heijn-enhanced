@@ -169,7 +169,11 @@ globalThis.ahe = {
           ),
         );
         const changes = ahe.changesOf(o, work.snapshots);
-        if (changes?.length) nodes.push(ahe.changeList(changes));
+        if (changes?.length) {
+          const view = ahe.changesView(changes, o.total - work.snapshots[o.id].total);
+          view.classList.add("ahe-dialog__receipt");
+          nodes.push(view);
+        }
       }
     } catch (err) {
       console.warn("[Albert Heijn Enhanced] could not load orders", err);
@@ -210,13 +214,16 @@ globalThis.ahe = {
     return cards;
   },
 
-  // 16px stroke icons drawn in currentColor, for the order cards.
+  // 16px stroke icons drawn in currentColor.
   ICONS: {
     check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
     pencil: '<path d="M4 20h4L19 9l-4-4L4 16z"/>',
     circle: '<circle cx="12" cy="12" r="8"/>',
     clock: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4.5l3 2"/>',
     alert: '<path d="M12 4l9 16H3z"/><path d="M12 10v4.5M12 17.5v.01"/>',
+    added: '<path d="M12 6v12M6 12h12"/>',
+    removed: '<path d="M6 12h12"/>',
+    changed: '<path d="M7 9h10l-3-3M17 15H7l3 3"/>',
   },
 
   icon(name) {
@@ -285,12 +292,41 @@ globalThis.ahe = {
     return dialog;
   },
 
-  changeList(changes) {
-    return ahe.el(
-      "ul",
-      "ahe-dialog__changes",
-      ...changes.map((c) => ahe.el("li", "", `${c.title}: ${c.was} → ${c.now}`)),
-    );
+  // Changes from diff() as rows with an icon and "+2" or "−1", styled like AH's receipt box.
+  // With a price difference, also a "Difference" line below. Used by basket-changes, the
+  // unfinished-order panel and order-switcher, so changes look the same everywhere.
+  changesView(changes, priceDelta) {
+    const { el } = ahe;
+    const list = el("ul", "ahe-changes__list");
+    for (const { title, was, now } of changes) {
+      const kind = was === 0 ? "added" : now === 0 ? "removed" : "changed";
+      const delta = now - was;
+      const icon = ahe.icon(kind);
+      icon.classList.add("ahe-changes__icon");
+      list.append(
+        el(
+          "li",
+          `ahe-changes__row ahe-changes__row--${kind}`,
+          icon,
+          el("span", "ahe-changes__product", title),
+          el("span", "ahe-changes__change", `${delta > 0 ? "+" : "−"}${Math.abs(delta)}`),
+        ),
+      );
+    }
+    const view = el("div", "ahe-changes", list);
+    if (priceDelta != null) {
+      const sign = priceDelta > 0.005 ? "+" : priceDelta < -0.005 ? "−" : "±";
+      view.append(
+        el("hr", "ahe-changes__rule"),
+        el(
+          "div",
+          "ahe-changes__total",
+          el("span", "", "Difference"),
+          el("span", "", `${sign}€${Math.abs(priceDelta).toFixed(2)}`),
+        ),
+      );
+    }
+    return view;
   },
 
   button(label, primary, onClick) {

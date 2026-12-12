@@ -8,7 +8,8 @@ Browser extension that makes ah.nl less annoying.
   edit deadline, how far a Bezorgbundel order is below the €45 minimum, and the first few
   products.
 - `basket-changes`: while you change an order, the winkelmandje shows what you added, removed
-  and changed since you submitted it, and the price difference. This needs
+  and changed since you submitted it (as +1, −2, ...), and the price difference. The leave
+  and idle panels and "Your orders" list changes the same way. This needs
   ah.nl to have been opened with the extension while the order was still submitted: the
   extension saves a copy then. Nothing is shown if the submitted order was empty, such as a new
   Bezorgbundel order.
