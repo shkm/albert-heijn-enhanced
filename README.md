@@ -5,6 +5,9 @@ Browser extension that removes junk from the AH site and makes it more usable.
 - `compact-navigation`: the header at the top of every page is about 30% less tall (smaller
   logo, search bar and padding; the top bar stays). Only in windows 1024px and wider, where AH
   shows its desktop header.
+- `compact-footer`: the footer at the bottom of every page is much less tall: links in each
+  column wrap side by side, text is smaller and the social, legal and logo rows share space.
+  Only in windows 1024px and wider; below that AH folds the columns into accordions.
 - `order-status`: order cards show their status (submitted, not finished, empty), item count
   and total.
 - `order-card-details`: when no order is open for changes, upcoming order cards also show the

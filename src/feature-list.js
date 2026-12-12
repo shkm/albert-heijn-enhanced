@@ -8,6 +8,11 @@ const FEATURES = [
     description: "Makes the header at the top of every page less tall, so more of the page fits on screen.",
   },
   {
+    id: "compact-footer",
+    category: "General",
+    description: "Makes the footer at the bottom of every page much less tall by putting its links side by side.",
+  },
+  {
     id: "order-status",
     category: "Orders",
     description: "Shows each order's status (submitted, not finished, empty), item count and total on its card.",

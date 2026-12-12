@@ -61,7 +61,8 @@
         "src/features/breadcrumb-menus.js",
         "src/features/persistent-filters.js",
         "src/features/compact-filters.js",
-        "src/features/compact-navigation.js"
+        "src/features/compact-navigation.js",
+        "src/features/compact-footer.js"
       ],
       "css": [
         "src/core.css",
@@ -75,7 +76,8 @@
         "src/features/products-menu.css",
         "src/features/breadcrumb-menus.css",
         "src/features/compact-filters.css",
-        "src/features/compact-navigation.css"
+        "src/features/compact-navigation.css",
+        "src/features/compact-footer.css"
       ],
       "run_at": "document_idle"
     }

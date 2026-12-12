@@ -1,0 +1,67 @@
+/* AH's class names are hashed per build, so match on the footer id, data-testid and the unhashed
+   suffix. Desktop only: below 1024px AH folds the link columns into accordions. */
+
+@media (min-width: 1024px) {
+  .ahe-compact-footer #footer {
+    padding: 12px 24px;
+  }
+
+  .ahe-compact-footer #footer section {
+    padding: 4px 0;
+  }
+
+  .ahe-compact-footer #footer menu {
+    margin: 0;
+  }
+
+  .ahe-compact-footer #footer [class*="_typography"] {
+    font-size: 13px;
+    line-height: 18px;
+  }
+
+  /* Social icons, legal links and logos share rows below the link columns. */
+  .ahe-compact-footer #footer > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    column-gap: 32px;
+  }
+
+  /* Link columns (Boodschappen, Allerhande, ...): links wrap side by side, not one per line. */
+  .ahe-compact-footer #footer [class*="_customerLinks"] {
+    flex-basis: 100%;
+    gap: 24px;
+  }
+
+  .ahe-compact-footer #footer [class*="_desktopList"] h3 {
+    margin-bottom: 4px;
+    font-size: 15px;
+    line-height: 20px;
+  }
+
+  .ahe-compact-footer #footer [class*="_desktopList"] menu {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 12px;
+  }
+
+  .ahe-compact-footer #footer [class*="_socialLinks"] svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .ahe-compact-footer #footer [class*="_legalLinks"] menu {
+    flex-wrap: wrap;
+    gap: 4px 16px;
+  }
+
+  .ahe-compact-footer #footer [data-testid="notices"] {
+    gap: 24px;
+  }
+
+  .ahe-compact-footer #footer [data-testid="notices"] img {
+    width: auto;
+    max-height: 24px;
+  }
+}
