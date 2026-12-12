@@ -1,12 +1,13 @@
 // AH hides "Online bestellen" while an order is open for changes, and won't let you open another
-// one until you finish. This puts an orders button in its place that can switch orders. While
-// no order is open, AH's link opens the same dialog, which links through to AH's page.
+// one until you finish. This keeps "Online bestellen" in the header and makes it open a list of
+// orders that can switch between them, or link through to AH's page while no order is open.
 (async () => {
   if (!(await ahe.isEnabled("order-switcher"))) return;
 
   const { el, gql } = ahe;
   const { slotLabel } = ahe;
-  let button = null;
+  const ORDERING = "/kies-een-moment";
+  const OWN = '[data-testid="navigation-currentOrder"]';
   let dialog = null;
 
   // Without a matching snapshot the changes are unknown: null, not [].
@@ -145,12 +146,6 @@
       showMessage("Could not load your orders.");
       return;
     }
-    // Opened from AH's "Online bestellen" link, which only shows while no order is open.
-    if (!state.current && !orderingHref) {
-      showMessage("No order is open for changes anymore. Reload the page.");
-      return;
-    }
-
     const list = el("ul", "ahe-switch__list");
     for (const order of state.upcoming) {
       const items = Object.values(order.lines).reduce((sum, line) => sum + line.quantity, 0);
@@ -187,67 +182,64 @@
     const nodes = state.upcoming.length ? [list] : [el("p", "ahe-dialog__note", "No upcoming orders.")];
     if (!state.current) {
       const ordering = el("a", "ahe-dialog__button ahe-dialog__button--primary", "Online bestellen");
-      ordering.href = orderingHref;
+      ordering.href = ORDERING;
       nodes.push(el("div", "ahe-dialog__actions", ordering));
     }
     dialog.querySelector(".ahe-dialog__body").replaceChildren(...nodes);
   }
 
-  // Where AH's "Online bestellen" link goes, when the dialog was opened from it.
-  let orderingHref = null;
-
-  function open(href = null) {
-    orderingHref = href;
+  function open() {
     dialog ??= ahe.dialog("Your orders");
     dialog.showModal();
     render();
   }
 
-  // Where AH's own "Online bestellen" link sits when no order is open.
-  function place() {
-    const menu = document.querySelector('menu[class*="personalNavMenu"]');
-    if (!button || !menu || button.parentElement?.parentElement === menu) return;
-    menu.prepend(el("li", "ahe-switch-nav", button));
+  // AH renders its "Online bestellen" item on the server, then removes it once it sees an order
+  // is open. A copy goes back in its place straight away, so the header doesn't change.
+  let ownCopy = null;
+
+  function standIn() {
+    let li;
+    if (ownCopy) {
+      li = ownCopy.cloneNode(true);
+      li.removeAttribute("data-testid");
+    } else {
+      // AH removed its item before this script ran.
+      const link = el("a", "ahe-switch-nav__link", "Online bestellen");
+      link.href = ORDERING;
+      li = el("li", "ahe-switch-nav", link);
+    }
+    li.dataset.aheOrderLink = "";
+    return li;
   }
 
-  // Ask for the order list, not just the basket: when AH half logs you out, the basket still
-  // says an order is open but the list is missing, and the switcher would have nothing to show.
-  async function refresh() {
-    try {
-      const { orders } = await ahe.orderState();
-      if (orders.some((o) => o.active)) {
-        if (!button) {
-          button = el("button", "ahe-switch-nav__button", "Your orders");
-          button.type = "button";
-          button.addEventListener("click", () => open());
-        }
-      } else {
-        button?.parentElement?.remove();
-        button = null;
-      }
-      place();
-    } catch (err) {
-      console.warn("[Albert Heijn Enhanced] could not load active order", err);
+  function place() {
+    const menu = document.querySelector('menu[class*="personalNavMenu"]');
+    if (!menu) return;
+    const own = menu.querySelector(`:scope > ${OWN}`);
+    const ours = menu.querySelector(":scope > [data-ahe-order-link]");
+    if (own) {
+      ownCopy = own.cloneNode(true);
+      ours?.remove();
+    } else if (!ours) {
+      menu.prepend(standIn());
     }
   }
 
-  // AH's own link opens the dialog too, so the orders are always one click away. Modified clicks
-  // still open AH's page.
+  // Both AH's item and the copy open the dialog. Modified clicks still open AH's page.
   document.addEventListener(
     "click",
     (e) => {
       if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      const link = e.target.closest?.('menu[class*="personalNavMenu"] a[href]');
-      if (link?.textContent.trim() !== "Online bestellen") return;
+      const item = e.target.closest?.('menu[class*="personalNavMenu"] > li');
+      if (!item?.matches(`${OWN}, [data-ahe-order-link]`)) return;
       e.preventDefault();
       e.stopPropagation();
-      open(link.href);
+      open();
     },
     true,
   );
 
-  ahe.watchPage(refresh, place);
-  // AH's own reopen button on /mijnlijst and "Stoppen met wijzigen" don't change the URL.
-  ahe.onBasketChange(refresh);
-  refresh();
+  ahe.watchPage(place, place);
+  place();
 })();

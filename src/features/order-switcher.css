@@ -3,16 +3,13 @@
   align-items: center;
 }
 
-.ahe-switch-nav .ahe-switch-nav__button {
+.ahe-switch-nav .ahe-switch-nav__link {
   padding: 0 12px;
-  border: 0;
-  background: none;
   color: inherit;
-  font: inherit;
-  cursor: pointer;
+  text-decoration: none;
 }
 
-.ahe-switch-nav .ahe-switch-nav__button:hover {
+.ahe-switch-nav .ahe-switch-nav__link:hover {
   text-decoration: underline;
 }
 

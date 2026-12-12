@@ -19,9 +19,9 @@ const FEATURES = [
     id: "order-switcher",
     category: "Orders",
     description:
-      "While you change an order, adds a \"Your orders\" button to the header that lists your " +
-      "upcoming orders and switches to another one, optionally adding what you added to the other order. " +
-      "Otherwise, \"Online bestellen\" opens the same list, with a link through to AH's page.",
+      "Makes \"Online bestellen\" in the header open a list of your upcoming orders, and keeps it " +
+      "there while you change an order. From the list you can switch to another order, optionally " +
+      "adding what you added to the other order.",
   },
   {
     id: "leave-warning",

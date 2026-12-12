@@ -24,11 +24,12 @@ Browser extension that removes junk from the AH site and makes it more usable.
   changed and when the deadline is.
 - `idle-reminder`: the same panel shows when ah.nl has been unused for 3 minutes with unfinished
   changes. While it shows, the tab is titled "⚠️ Order not finished".
-- `order-switcher`: while you change an order, ah.nl hides "Online bestellen". A "Your orders"
-  button takes its place: it lists upcoming orders and switches to another one. Switching drops
-  the current order's changes, or adds what you added to the other order on top of what it has
-  (needs the same saved copy as above). Removed or lowered products aren't moved. While no order
-  is open, AH's "Online bestellen" link opens the same list, with a button through to AH's page.
+- `order-switcher`: "Online bestellen" in the header opens a list of upcoming orders. While you
+  change an order, ah.nl removes that link (after showing it while the page loads); a copy of it
+  goes straight back in its place, so the header doesn't change. With an order open, the list
+  switches to another one: switching drops the current order's changes, or adds what you added
+  to the other order on top of what it has (needs the same saved copy as above). Removed or
+  lowered products aren't moved. With no order open, it links through to AH's page.
 - `bonus-box`: the Mijn Bonus Box page (`/bonus/bonusbox`) only lists deals you activated in the
   app. Below them, the extension lists the ones you haven't activated yet, for the week of the
   order you're changing (or the current week if none is open), with how many picks are left.
