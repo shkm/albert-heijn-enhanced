@@ -6,6 +6,9 @@ Browser extension that makes ah.nl less annoying.
 - When no order is open for changes, upcoming order cards also show the edit deadline, a
   Bezorgbundel tag, how far a Bezorgbundel order is below the €45 minimum, and the first few
   products.
+- While you change an order, the winkelmandje shows what you added, removed and changed since
+  you submitted it, and the price difference. This needs ah.nl to have been opened with the
+  extension while the order was still submitted: the extension saves a copy then.
 
 ## Install
 

@@ -1,0 +1,46 @@
+.ahe-diff {
+  margin: 0 0 16px;
+  padding: 12px 16px;
+  border: 1px solid #e0e0e0;
+  border-left: 4px solid #e65100;
+  border-radius: 8px;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.ahe-diff__title {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.ahe-diff__note,
+.ahe-diff__total {
+  margin: 0;
+}
+
+.ahe-diff__list {
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.ahe-diff__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 2px 0;
+}
+
+.ahe-diff__change {
+  flex-shrink: 0;
+  font-weight: 600;
+}
+
+.ahe-diff__row--added .ahe-diff__change { color: #2e7d32; }
+.ahe-diff__row--removed .ahe-diff__change { color: #c62828; }
+.ahe-diff__row--removed .ahe-diff__product { text-decoration: line-through; opacity: 0.7; }
+
+.ahe-diff__total {
+  font-weight: 600;
+}

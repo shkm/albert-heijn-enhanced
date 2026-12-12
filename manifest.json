@@ -3,12 +3,13 @@
   "name": "Albert Heijn Enhanced",
   "version": "0.1.0",
   "description": "Makes ah.nl less annoying. Shows what is in each upcoming order.",
+  "permissions": ["storage"],
   "host_permissions": ["https://www.ah.nl/*"],
   "content_scripts": [
     {
       "matches": ["https://www.ah.nl/*"],
-      "js": ["src/orders.js"],
-      "css": ["src/orders.css"],
+      "js": ["src/orders.js", "src/basket-diff.js"],
+      "css": ["src/orders.css", "src/basket-diff.css"],
       "run_at": "document_idle"
     }
   ],
