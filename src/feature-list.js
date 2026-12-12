@@ -65,6 +65,13 @@ const FEATURES = [
       "because AH only lets its app activate deals.",
   },
   {
+    id: "products-menu",
+    category: "Navigation",
+    description:
+      "Adds a sidebar to the Producten pages that lists the product categories, opened to the " +
+      "category of the page you're on.",
+  },
+  {
     id: "hide-onze-shops",
     category: "Hide sections",
     off: true,

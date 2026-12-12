@@ -224,6 +224,8 @@ globalThis.ahe = {
     added: '<path d="M12 6v12M6 12h12"/>',
     removed: '<path d="M6 12h12"/>',
     changed: '<path d="M7 9h10l-3-3M17 15H7l3 3"/>',
+    caretRight: '<path d="M10 7l5 5-5 5"/>',
+    list: '<path d="M9 7h11M9 12h11M9 17h11M4.5 7h.01M4.5 12h.01M4.5 17h.01"/>',
   },
 
   icon(name) {

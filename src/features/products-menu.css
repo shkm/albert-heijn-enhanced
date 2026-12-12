@@ -1,0 +1,188 @@
+.ahe-products .ahe-products__toggle {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: inherit;
+}
+
+.ahe-products button.ahe-products__toggle {
+  cursor: pointer;
+}
+
+.ahe-products button.ahe-products__toggle:hover {
+  background: var(--color-background-secondary-default, #f3f6f8);
+}
+
+.ahe-products .ahe-icon {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.15s;
+}
+
+.ahe-products .ahe-products__toggle[aria-expanded="true"] .ahe-icon {
+  transform: rotate(90deg);
+}
+
+.ahe-products {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1000;
+  width: 320px;
+  padding: 0 8px 16px;
+  overflow-y: auto;
+  box-sizing: border-box;
+  border-right: 1px solid var(--color-border-primary-default, #e0e6eb);
+  background: var(--color-background-primary-default, #fff);
+  color: var(--color-foreground-primary-default, #26313a);
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.ahe-products[hidden] {
+  display: none;
+}
+
+/* Wide windows make room for the sidebar. Narrow ones collapse it behind a button and show it
+   over the page. */
+@media (min-width: 1100px) {
+  html.ahe-products-page body {
+    margin-left: 320px;
+  }
+}
+
+.ahe-products-toggle {
+  display: none;
+}
+
+@media (max-width: 1099.98px) {
+  .ahe-products:not(.ahe-products--expanded) {
+    display: none;
+  }
+
+  .ahe-products {
+    max-width: calc(100vw - 48px);
+    /* So the last categories can scroll out from under the button. */
+    padding-bottom: 72px;
+    box-shadow: 0 0 24px rgb(0 0 0 / 0.25);
+  }
+
+  html.ahe-products-page .ahe-products-toggle {
+    position: fixed;
+    bottom: 16px;
+    left: 16px;
+    z-index: 1001;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border: 0;
+    border-radius: 999px;
+    box-shadow: 0 2px 12px rgb(0 0 0 / 0.25);
+    background: var(--color-background-primary-default, #fff);
+    color: var(--color-foreground-primary-default, #26313a);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .ahe-products-toggle .ahe-icon {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+.ahe-products .ahe-products__header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 16px 8px 8px;
+  background: inherit;
+}
+
+.ahe-products .ahe-products__title {
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 800;
+  color: inherit;
+  text-decoration: none;
+}
+
+.ahe-products .ahe-products__item--current > .ahe-products__row .ahe-products__link {
+  background: var(--color-background-secondary-default, #f3f6f8);
+  font-weight: 700;
+}
+
+.ahe-products .ahe-products__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ahe-products .ahe-products__list--sub {
+  margin-left: 14px;
+  padding-left: 4px;
+  border-left: 1px solid var(--color-border-primary-default, #e0e6eb);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.ahe-products .ahe-products__row {
+  display: flex;
+  align-items: center;
+}
+
+.ahe-products .ahe-products__link {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 8px 4px 4px;
+  border-radius: 4px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.ahe-products .ahe-products__link:hover {
+  background: var(--color-background-secondary-default, #f3f6f8);
+}
+
+/* Top-level images are wide photos, subcategory images product shots on white. */
+.ahe-products .ahe-products__image {
+  flex-shrink: 0;
+  width: 36px;
+  height: 24px;
+  border-radius: 4px;
+  object-fit: cover;
+}
+
+.ahe-products .ahe-products__list--sub .ahe-products__image {
+  width: 24px;
+  background: #fff;
+  object-fit: contain;
+}
+
+.ahe-products .ahe-products__note {
+  padding: 4px 8px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-foreground-secondary-default, #647887);
+}

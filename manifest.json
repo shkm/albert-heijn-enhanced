@@ -30,7 +30,7 @@
     },
     {
       "matches": ["https://www.ah.nl/*"],
-      "js": ["src/feature-list.js", "src/features/hide-sections.js"],
+      "js": ["src/feature-list.js", "src/features/hide-sections.js", "src/features/products-menu-space.js"],
       "run_at": "document_start"
     },
     {
@@ -45,7 +45,8 @@
         "src/features/idle-reminder.js",
         "src/features/order-switcher.js",
         "src/features/bonus-box.js",
-        "src/features/bonus-box-activate.js"
+        "src/features/bonus-box-activate.js",
+        "src/features/products-menu.js"
       ],
       "css": [
         "src/core.css",
@@ -55,7 +56,8 @@
         "src/features/compact-basket.css",
         "src/features/order-switcher.css",
         "src/features/bonus-box.css",
-        "src/features/bonus-box-activate.css"
+        "src/features/bonus-box-activate.css",
+        "src/features/products-menu.css"
       ],
       "run_at": "document_idle"
     }

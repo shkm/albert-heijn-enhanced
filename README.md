@@ -35,6 +35,12 @@ Browser extension that makes ah.nl less annoying.
   activating can't be undone. AH only lets its app activate deals, so the first time, the
   extension opens AH's app login in a tab and you log in once. It keeps the app's login token in
   the browser's extension storage; the options page can forget it.
+- `products-menu`: pages under Producten get a sidebar with the product categories, with AH's
+  images. Each one expands to its subcategories, and the tree opens to the current page's
+  category. In windows narrower than 1100px it is collapsed behind a Categories button at the
+  bottom left. AH only puts these on its category pages, so the extension reads them from there
+  in the background, one page at a time: the first two levels after a page loads, the next
+  level when you open one. They are kept for a day.
 
 - `hide-onze-shops`, `hide-marketing-carousel`, `hide-recipe-lane`, `hide-uitgebreid-shoppen`:
   hide those sections. "Onze shops" and the marketing carousel are hidden on every page; the
