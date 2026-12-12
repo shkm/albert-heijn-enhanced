@@ -17,6 +17,8 @@ Browser extension that makes ah.nl less annoying.
   padding), so more fit on screen.
 - `leave-warning`: leaving ah.nl (closing the tab, going to another site) asks for confirmation
   while an order has unfinished changes. Moving around ah.nl, including to checkout, doesn't.
+  Back, forward and reload only count as staying on ah.nl when done with the keyboard or mouse
+  buttons: the browser's toolbar buttons and trackpad swipes look the same as leaving.
   Browsers don't let sites change that popup's text, so if you choose to stay, a panel says
   which orders aren't finished (including ones AH left open when you opened another), what
   changed and when the deadline is.
