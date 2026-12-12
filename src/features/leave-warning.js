@@ -14,7 +14,6 @@
   let lastActivity = Date.now();
   let shownWhileIdle = false;
   let pageTitle = document.title;
-  let refreshTimer = null;
 
   // A reopened order is unfinished only if it differs from the submitted version. Without a
   // saved copy that's unknown, so warn to be safe.
@@ -41,13 +40,8 @@
     }
   }
 
-  // Basket edits don't change the URL, so check again shortly after the user clicks or types.
-  function scheduleRefresh() {
-    clearTimeout(refreshTimer);
-    refreshTimer = setTimeout(refresh, 1500);
-  }
-  document.addEventListener("click", scheduleRefresh, true);
-  document.addEventListener("change", scheduleRefresh, true);
+  // Basket edits don't change the URL.
+  ahe.onBasketChange(refresh);
 
   async function describe() {
     if (state !== "REOPENED") return [el("p", "ahe-dialog__note", "Your new order has products but isn't finished.")];

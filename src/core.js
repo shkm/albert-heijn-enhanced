@@ -32,6 +32,7 @@ globalThis.ahe = {
             orderId
             closingDateTime
             isSubscriptionOrder
+            isSubscriptionOrder
             totalPrice { totalPrice { amount } }
             orderLines { quantity product { id title } }
             delivery { status slot { date timeDisplay } }
@@ -58,6 +59,7 @@ globalThis.ahe = {
         state: f.delivery.status,
         reopened: counts[`o${f.orderId}`]?.reopened,
         closing: new Date(f.closingDateTime),
+        bundle: f.isSubscriptionOrder,
         bundle: f.isSubscriptionOrder,
         slot: f.delivery.slot,
         total: f.totalPrice.totalPrice.amount,
@@ -158,6 +160,20 @@ globalThis.ahe = {
     node.type = "button";
     node.addEventListener("click", onClick);
     return node;
+  },
+
+  // AH's quantity buttons save about 0.9s after the last click, then fire BASKET_UPDATED on
+  // window. Re-checking on clicks alone reads the basket before the save lands.
+  onBasketChange(callback) {
+    let timer = null;
+    const later = (ms) => {
+      clearTimeout(timer);
+      timer = setTimeout(callback, ms);
+    };
+    addEventListener("BASKET_UPDATED", () => later(300));
+    // Fallback for edits that don't fire the event.
+    document.addEventListener("click", () => later(3000), true);
+    document.addEventListener("change", () => later(3000), true);
   },
 
   // ah.nl changes pages without a full load, so watch the DOM for URL changes.

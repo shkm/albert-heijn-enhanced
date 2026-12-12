@@ -5,7 +5,6 @@
   const { el } = ahe;
   let view = null;
   let latestRequest = 0;
-  let refreshTimer = null;
 
   const euro = (amount) => `€${Math.abs(amount).toFixed(2)}`;
 
@@ -112,14 +111,9 @@
     }
   }
 
-  // Basket edits don't change the URL, so refetch shortly after the user interacts with the basket.
-  function scheduleRefresh() {
-    if (!onBasketPage()) return;
-    clearTimeout(refreshTimer);
-    refreshTimer = setTimeout(refresh, 1500);
-  }
-  document.addEventListener("click", scheduleRefresh, true);
-  document.addEventListener("change", scheduleRefresh, true);
+  ahe.onBasketChange(() => {
+    if (onBasketPage()) refresh();
+  });
 
   ahe.watchPage(refresh, place);
   refresh();
