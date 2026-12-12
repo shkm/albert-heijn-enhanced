@@ -89,51 +89,63 @@
     return ["submitted", "Submitted"];
   }
 
-  function line(className, ...children) {
-    const el = document.createElement("p");
-    el.className = `ahe-status__line ${className}`;
-    el.append(...children);
-    return el;
+  // 16px stroke icons drawn in currentColor.
+  const ICONS = {
+    submitted: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    unfinished: '<path d="M4 20h4L19 9l-4-4L4 16z"/>',
+    empty: '<circle cx="12" cy="12" r="8"/>',
+    done: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    clock: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4.5l3 2"/>',
+    alert: '<path d="M12 4l9 16H3z"/><path d="M12 10v4.5M12 17.5v.01"/>',
+  };
+
+  function icon(name) {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("aria-hidden", "true");
+    svg.classList.add("ahe-icon");
+    svg.innerHTML = ICONS[name];
+    return svg;
   }
 
-  function strong(text) {
-    const el = document.createElement("strong");
-    el.textContent = text;
-    return el;
+  function el(tag, className, ...children) {
+    const node = document.createElement(tag);
+    node.className = className;
+    node.append(...children);
+    return node;
   }
 
   function render(order) {
     const [kind, label] = statusFor(order);
-    const el = document.createElement("div");
-    el.className = `ahe-status ahe-status--${kind}`;
+    const root = el("div", `ahe-status ahe-status--${kind}`);
+    const summary = el("p", "ahe-status__line ahe-status__summary", el("span", "ahe-tag", icon(kind), label));
+    root.append(summary);
 
-    if (kind === "empty") {
-      el.append(line("ahe-status__summary", strong(label)));
-    } else {
+    if (kind !== "empty") {
       const count = `${order.items} ${order.items === 1 ? "item" : "items"}`;
-      el.append(line("ahe-status__summary", strong(label), ` · ${count} · €${order.total.toFixed(2)}`));
+      summary.append(el("span", "ahe-status__meta", `${count} · €${order.total.toFixed(2)}`));
 
       const upcoming = order.rich && kind !== "done";
       if (upcoming && order.titles.length > 0) {
         const more = order.titles.length - PREVIEW_TITLES;
-        el.append(
-          line(
-            "ahe-status__preview",
-            order.titles.slice(0, PREVIEW_TITLES).join(", ") + (more > 0 ? ` +${more} more` : ""),
-          ),
-        );
+        const titles = order.titles.slice(0, PREVIEW_TITLES).join(", ") + (more > 0 ? ` +${more} more` : "");
+        root.append(el("p", "ahe-status__line ahe-status__preview", titles));
       }
       if (upcoming && order.closing > new Date()) {
-        el.append(line("ahe-status__muted", `Edit until ${deadlineFormat.format(order.closing)}`));
+        root.append(
+          el("p", "ahe-status__line ahe-status__deadline", icon("clock"), `Edit until ${deadlineFormat.format(order.closing)}`),
+        );
       }
       if (upcoming && order.bundle && order.total < BUNDLE_MINIMUM) {
         const short = (BUNDLE_MINIMUM - order.total).toFixed(2);
-        el.append(line("ahe-status__warning", `€${short} below the €${BUNDLE_MINIMUM} minimum`));
+        root.append(
+          el("p", "ahe-status__line ahe-status__warning", icon("alert"), `€${short} below the €${BUNDLE_MINIMUM} minimum`),
+        );
       }
     }
 
-    el.dataset.aheKey = el.textContent;
-    return el;
+    root.dataset.aheKey = root.textContent;
+    return root;
   }
 
   function annotate() {

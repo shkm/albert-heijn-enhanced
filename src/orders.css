@@ -3,18 +3,11 @@
   --ahe-accent: var(--color-foreground-secondary-default, #647887);
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
   margin-top: 8px;
-  padding: 8px 12px;
-  border-left: 4px solid var(--ahe-accent);
-  border-radius: 8px;
-  background: var(--color-background-secondary-default, #f3f6f8);
   /* Take the width of AH's text column instead of stretching the card. */
   contain: inline-size;
 }
-
-.ahe-status--submitted { --ahe-accent: var(--color-feedback-success-strong, #1e8542); }
-.ahe-status--unfinished { --ahe-accent: var(--color-feedback-attention-default, #ff7900); }
 
 /* Slot picker: the date column is only as wide as the date, so let it and its wrapper grow. */
 li[data-testid^="order-slot-"] :has(> .ahe-status),
@@ -24,24 +17,54 @@ li[data-testid^="order-slot-"] :has(> * > .ahe-status) {
 }
 
 .ahe-status .ahe-status__line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   margin: 0;
   font-size: 14px;
   line-height: 20px;
-  color: var(--color-foreground-secondary-default, inherit);
+  color: var(--color-foreground-secondary-default, #647887);
 }
 
-.ahe-status .ahe-status__summary {
-  color: var(--color-foreground-primary-default, inherit);
+.ahe-status .ahe-icon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
-.ahe-status__summary strong {
+.ahe-status--submitted { --ahe-accent: var(--color-feedback-success-strong, #1e8542); }
+.ahe-status--unfinished { --ahe-accent: var(--color-feedback-attention-default, #ff7900); }
+
+.ahe-status__summary {
+  gap: 8px;
+}
+
+.ahe-status .ahe-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-foreground-primary-default, #26313a);
   font-weight: 700;
-  color: var(--ahe-accent);
 }
 
-.ahe-status .ahe-status__warning {
-  font-weight: 700;
-  color: var(--color-feedback-attention-default, #ff7900);
+.ahe-status .ahe-tag .ahe-icon {
+  box-sizing: content-box;
+  width: 12px;
+  height: 12px;
+  padding: 3px;
+  border-radius: 50%;
+  background: var(--ahe-accent);
+  color: #fff;
+  stroke-width: 3;
+}
+
+.ahe-status .ahe-status__meta {
+  color: var(--color-foreground-primary-default, #26313a);
 }
 
 .ahe-status .ahe-status__preview {
@@ -49,4 +72,9 @@ li[data-testid^="order-slot-"] :has(> * > .ahe-status) {
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   overflow: hidden;
+}
+
+.ahe-status .ahe-status__warning {
+  color: var(--color-feedback-attention-default, #ff7900);
+  font-weight: 700;
 }
