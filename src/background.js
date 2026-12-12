@@ -124,12 +124,19 @@ async function startLogin(openerTabId) {
 
 let exchanging = false;
 
-async function finishLogin(code) {
+// Only a code from the login tab this extension opened counts. Otherwise any page on
+// login.ah.nl could hand over a code for another account, and the extension would then act as
+// that account.
+async function finishLogin(code, fromTabId) {
   // The page can expose the same code more than once; it can only be used once.
   if (exchanging) return;
   exchanging = true;
-  console.info("[Albert Heijn Enhanced] app login code received");
   const { appLogin: { openerTabId, tabId } = {} } = await chrome.storage.session.get("appLogin");
+  if (tabId == null || tabId !== fromTabId) {
+    exchanging = false;
+    return;
+  }
+  console.info("[Albert Heijn Enhanced] app login code received");
   const tell = (msg) => openerTabId != null && chrome.tabs.sendMessage(openerTabId, msg).catch(() => {});
   try {
     await saveTokens(await apiFetch("/mobile-auth/v1/auth/token", { clientId: CLIENT_ID, code }));
@@ -154,7 +161,7 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
     startLogin(sender.tab?.id).then(() => reply({}));
     return true;
   }
-  if (msg.type === "ahe-app-login-code") finishLogin(msg.code);
+  if (msg.type === "ahe-app-login-code") finishLogin(msg.code, sender.tab?.id);
 });
 
 // When the login page is already logged in, AH answers the authorize request with a redirect
@@ -164,7 +171,7 @@ chrome.webRequest.onBeforeRedirect.addListener(
     const code = details.redirectUrl.startsWith("appie://login-exit")
       ? new URL(details.redirectUrl).searchParams.get("code")
       : null;
-    if (code) finishLogin(code);
+    if (code) finishLogin(code, details.tabId);
   },
   { urls: ["https://login.ah.nl/*"] },
 );
