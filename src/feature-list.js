@@ -20,7 +20,8 @@ const FEATURES = [
     category: "Orders",
     description:
       "While you change an order, adds a \"Your orders\" button to the header that lists your " +
-      "upcoming orders and switches to another one, optionally adding what you added to the other order.",
+      "upcoming orders and switches to another one, optionally adding what you added to the other order. " +
+      "Otherwise, \"Online bestellen\" opens the same list, with a link through to AH's page.",
   },
   {
     id: "leave-warning",

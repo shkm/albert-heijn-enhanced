@@ -1,5 +1,6 @@
 // AH hides "Online bestellen" while an order is open for changes, and won't let you open another
-// one until you finish. This puts an orders button in its place that can switch orders.
+// one until you finish. This puts an orders button in its place that can switch orders. While
+// no order is open, AH's link opens the same dialog, which links through to AH's page.
 (async () => {
   if (!(await ahe.isEnabled("order-switcher"))) return;
 
@@ -144,7 +145,8 @@
       showMessage("Could not load your orders.");
       return;
     }
-    if (!state.current) {
+    // Opened from AH's "Online bestellen" link, which only shows while no order is open.
+    if (!state.current && !orderingHref) {
       showMessage("No order is open for changes anymore. Reload the page.");
       return;
     }
@@ -160,9 +162,12 @@
       const meta = auto
         ? "Created by Bezorgbundel · empty"
         : `${items} ${items === 1 ? "item" : "items"} · €${order.total.toFixed(2)}${alsoOpen}`;
+      // Switching reverts the open order first, so it needs one.
       const action = isCurrent
         ? el("span", "ahe-switch__current", "Open")
-        : ahe.button("Switch", false, () => {
+        : !state.current
+          ? ""
+          : ahe.button("Switch", false, () => {
             if (state.changes?.length === 0) {
               showMessage("Switching…");
               switchTo(order, null);
@@ -179,10 +184,20 @@
         ),
       );
     }
-    dialog.querySelector(".ahe-dialog__body").replaceChildren(list);
+    const nodes = state.upcoming.length ? [list] : [el("p", "ahe-dialog__note", "No upcoming orders.")];
+    if (!state.current) {
+      const ordering = el("a", "ahe-dialog__button ahe-dialog__button--primary", "Online bestellen");
+      ordering.href = orderingHref;
+      nodes.push(el("div", "ahe-dialog__actions", ordering));
+    }
+    dialog.querySelector(".ahe-dialog__body").replaceChildren(...nodes);
   }
 
-  function open() {
+  // Where AH's "Online bestellen" link goes, when the dialog was opened from it.
+  let orderingHref = null;
+
+  function open(href = null) {
+    orderingHref = href;
     dialog ??= ahe.dialog("Your orders");
     dialog.showModal();
     render();
@@ -204,7 +219,7 @@
         if (!button) {
           button = el("button", "ahe-switch-nav__button", "Your orders");
           button.type = "button";
-          button.addEventListener("click", open);
+          button.addEventListener("click", () => open());
         }
       } else {
         button?.parentElement?.remove();
@@ -215,6 +230,21 @@
       console.warn("[Albert Heijn Enhanced] could not load active order", err);
     }
   }
+
+  // AH's own link opens the dialog too, so the orders are always one click away. Modified clicks
+  // still open AH's page.
+  document.addEventListener(
+    "click",
+    (e) => {
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const link = e.target.closest?.('menu[class*="personalNavMenu"] a[href]');
+      if (link?.textContent.trim() !== "Online bestellen") return;
+      e.preventDefault();
+      e.stopPropagation();
+      open(link.href);
+    },
+    true,
+  );
 
   ahe.watchPage(refresh, place);
   // AH's own reopen button on /mijnlijst and "Stoppen met wijzigen" don't change the URL.
