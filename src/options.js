@@ -1,13 +1,12 @@
 (async () => {
-  const keys = FEATURES.map(({ id }) => `feature:${id}`);
-  const options = await chrome.storage.sync.get(keys);
+  const options = await chrome.storage.sync.get(null);
   const list = document.getElementById("features");
 
   for (const { id, description } of FEATURES) {
     const key = `feature:${id}`;
     const checkbox = document.createElement("input");
     checkbox.type = "checkbox";
-    checkbox.checked = options[key] !== false;
+    checkbox.checked = featureEnabled(id, options);
     checkbox.addEventListener("change", () => chrome.storage.sync.set({ [key]: checkbox.checked }));
 
     const name = document.createElement("code");

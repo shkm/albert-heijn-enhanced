@@ -24,10 +24,11 @@
     return svg;
   }
 
-  function render(order, snapshot) {
+  function render(order, snapshots) {
     const panel = el("section", "ahe-diff", el("h2", "ahe-diff__title", "Changes since you submitted"));
+    const changes = ahe.changesOf(order, snapshots);
 
-    if (!ahe.snapshotMatches(order, snapshot)) {
+    if (changes === null) {
       panel.append(
         el(
           "p",
@@ -41,9 +42,9 @@
 
     // Bezorgbundel orders start out submitted with no lines. Then every product counts as added,
     // which just repeats the basket.
+    const snapshot = snapshots[order.id];
     if (Object.keys(snapshot.lines).length === 0) return null;
 
-    const changes = ahe.diff(snapshot.lines, order.lines);
     if (changes.length === 0) {
       panel.append(el("p", "ahe-diff__note", "No changes yet."));
       return panel;
@@ -99,12 +100,11 @@
   async function refresh() {
     const request = ++latestRequest;
     try {
-      const orders = await ahe.loadOrders();
-      const snapshots = await ahe.updateSnapshots(orders);
+      const { orders, snapshots } = await ahe.orderState();
       if (request !== latestRequest) return;
 
       const reopened = orders.find((o) => o.active);
-      view = onBasketPage() && reopened ? render(reopened, snapshots[reopened.id]) : null;
+      view = onBasketPage() && reopened ? render(reopened, snapshots) : null;
       place();
     } catch (err) {
       console.warn("[Albert Heijn Enhanced] could not compare basket", err);

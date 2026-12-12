@@ -10,11 +10,9 @@
 
   // Without a matching snapshot the changes are unknown: null, not [].
   async function load() {
-    const orders = await ahe.loadOrders();
-    const snapshots = await ahe.updateSnapshots(orders);
+    const { orders, snapshots } = await ahe.orderState();
     const current = orders.find((o) => o.active);
-    const snapshot = current && snapshots[current.id];
-    const changes = ahe.snapshotMatches(current ?? {}, snapshot) ? ahe.diff(snapshot.lines, current.lines) : null;
+    const changes = current ? ahe.changesOf(current, snapshots) : null;
     const now = new Date();
     const upcoming = orders
       .filter((o) => o.closing > now)
@@ -213,5 +211,7 @@
   }
 
   ahe.watchPage(refresh, place);
+  // AH's own reopen button on /mijnlijst and "Stoppen met wijzigen" don't change the URL.
+  ahe.onBasketChange(refresh);
   refresh();
 })();

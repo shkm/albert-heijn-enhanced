@@ -1,11 +1,16 @@
-// Shown on the options page. Each id matches a file in src/features.
+// Shown on the options page. Each id matches a file in src/features. splitFrom: the feature this
+// one was part of; until it's set itself, it follows that feature's setting.
 const FEATURES = [
   {
     id: "order-status",
+    description: "Shows each order's status (submitted, not finished, empty), item count and total on its card.",
+  },
+  {
+    id: "order-card-details",
+    splitFrom: "order-status",
     description:
-      "Shows each order's status, item count and total on its card. When no order is open " +
-      "for changes, also shows the edit deadline, how far a Bezorgbundel order is below the " +
-      "€45 minimum, and the first few products.",
+      "When no order is open for changes, also shows on each upcoming order card the edit " +
+      "deadline, how far a Bezorgbundel order is below the €45 minimum, and the first few products.",
   },
   {
     id: "basket-changes",
@@ -16,9 +21,15 @@ const FEATURES = [
   {
     id: "leave-warning",
     description:
-      "Asks for confirmation when you leave ah.nl while an order has unfinished changes, and " +
-      "if you stay or leave the page unused for 3 minutes, explains which order, what changed and " +
-        "the deadline.",
+      "Asks for confirmation when you leave ah.nl while an order has unfinished changes, and if " +
+      "you stay, explains which order, what changed and the deadline.",
+  },
+  {
+    id: "idle-reminder",
+    splitFrom: "leave-warning",
+    description:
+      "When ah.nl has been unused for 3 minutes while an order has unfinished changes, shows " +
+      "which order, what changed and the deadline, and puts it in the tab title.",
   },
   {
     id: "order-switcher",
@@ -27,3 +38,12 @@ const FEATURES = [
       "upcoming orders and switches to another one, optionally adding what you added to the other order.",
   },
 ];
+
+// Features are on unless turned off, so new features start enabled. `options` holds the stored
+// feature:<id> values.
+function featureEnabled(id, options) {
+  const own = options[`feature:${id}`];
+  if (own !== undefined) return own !== false;
+  const parent = FEATURES.find((f) => f.id === id)?.splitFrom;
+  return parent ? featureEnabled(parent, options) : true;
+}

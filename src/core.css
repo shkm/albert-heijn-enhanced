@@ -76,3 +76,41 @@
   background: var(--color-action-primary-default, #00ade6);
   color: #fff;
 }
+
+/* Notes on order cards, from order-status and order-card-details. */
+.ahe-card-note {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 8px;
+  /* Take the width of AH's text column instead of stretching the card. */
+  contain: inline-size;
+}
+
+/* Slot picker: the date column is only as wide as the date, so let it and its wrapper grow. */
+li[data-testid^="order-slot-"] :has(> .ahe-card-note),
+li[data-testid^="order-slot-"] :has(> * > .ahe-card-note) {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.ahe-card-note .ahe-card-note__line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-foreground-secondary-default, #647887);
+}
+
+.ahe-card-note .ahe-icon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
