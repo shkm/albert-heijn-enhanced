@@ -23,6 +23,7 @@
         "src/features/order-switcher.js"
       ],
       "css": [
+        "src/core.css",
         "src/features/order-status.css",
         "src/features/basket-changes.css",
         "src/features/order-switcher.css"

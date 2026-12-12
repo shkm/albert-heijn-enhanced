@@ -125,6 +125,39 @@ globalThis.ahe = {
     return node;
   },
 
+  // A modal with a title and an empty .ahe-dialog__body. Show it with showModal().
+  dialog(title) {
+    const close = ahe.button("×", false, () => dialog.close());
+    close.className = "ahe-dialog__close";
+    close.setAttribute("aria-label", "Close");
+    const dialog = ahe.el(
+      "dialog",
+      "ahe-dialog",
+      ahe.el("div", "ahe-dialog__header", ahe.el("h2", "ahe-dialog__title", title), close),
+      ahe.el("div", "ahe-dialog__body"),
+    );
+    dialog.addEventListener("click", (e) => {
+      if (e.target === dialog) dialog.close();
+    });
+    document.body.append(dialog);
+    return dialog;
+  },
+
+  changeList(changes) {
+    return ahe.el(
+      "ul",
+      "ahe-dialog__changes",
+      ...changes.map((c) => ahe.el("li", "", `${c.title}: ${c.was} → ${c.now}`)),
+    );
+  },
+
+  button(label, primary, onClick) {
+    const node = ahe.el("button", `ahe-dialog__button${primary ? " ahe-dialog__button--primary" : ""}`, label);
+    node.type = "button";
+    node.addEventListener("click", onClick);
+    return node;
+  },
+
   // ah.nl changes pages without a full load, so watch the DOM for URL changes.
   watchPage(onNavigate, onDomChange) {
     let lastUrl = location.href;

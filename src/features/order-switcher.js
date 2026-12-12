@@ -89,46 +89,39 @@
   }
 
   function showMessage(text) {
-    dialog.querySelector(".ahe-switch__body").replaceChildren(el("p", "ahe-switch__note", text));
-  }
-
-  function actionButton(label, primary, onClick) {
-    const b = el("button", `ahe-switch__button${primary ? " ahe-switch__button--primary" : ""}`, label);
-    b.type = "button";
-    b.addEventListener("click", onClick);
-    return b;
+    dialog.querySelector(".ahe-dialog__body").replaceChildren(el("p", "ahe-dialog__note", text));
   }
 
   function confirmSwitch({ current, changes }, target) {
-    const body = dialog.querySelector(".ahe-switch__body");
+    const body = dialog.querySelector(".ahe-dialog__body");
     const go = (move) => {
       showMessage("Switching…");
       switchTo(target, move ? changes : null);
     };
-    const cancel = actionButton("Cancel", false, () => render());
+    const cancel = ahe.button("Cancel", false, () => render());
 
     if (changes === null) {
       body.replaceChildren(
         el(
           "p",
-          "ahe-switch__note",
+          "ahe-dialog__note",
           `Your changes to ${slotLabel(current)} weren't saved by the extension, so they can't be ` +
             "moved. Switching drops them.",
         ),
-        el("div", "ahe-switch__actions", actionButton("Drop changes and switch", true, () => go(false)), cancel),
+        el("div", "ahe-dialog__actions", ahe.button("Drop changes and switch", true, () => go(false)), cancel),
       );
       return;
     }
 
     const count = `${changes.length} ${changes.length === 1 ? "product" : "products"}`;
     body.replaceChildren(
-      el("p", "ahe-switch__note", `You changed ${count} in ${slotLabel(current)}. Move them to ${slotLabel(target)}?`),
-      el("ul", "ahe-switch__changes", ...changes.map((c) => el("li", "", `${c.title}: ${c.was} → ${c.now}`))),
+      el("p", "ahe-dialog__note", `You changed ${count} in ${slotLabel(current)}. Move them to ${slotLabel(target)}?`),
+      ahe.changeList(changes),
       el(
         "div",
-        "ahe-switch__actions",
-        actionButton("Move changes", true, () => go(true)),
-        actionButton("Drop changes", false, () => go(false)),
+        "ahe-dialog__actions",
+        ahe.button("Move changes", true, () => go(true)),
+        ahe.button("Drop changes", false, () => go(false)),
         cancel,
       ),
     );
@@ -155,7 +148,7 @@
       const isCurrent = order === state.current;
       const action = isCurrent
         ? el("span", "ahe-switch__current", "Open")
-        : actionButton("Switch", false, () => {
+        : ahe.button("Switch", false, () => {
             if (state.changes?.length === 0) {
               showMessage("Switching…");
               switchTo(order, null);
@@ -177,26 +170,11 @@
         ),
       );
     }
-    dialog.querySelector(".ahe-switch__body").replaceChildren(list);
+    dialog.querySelector(".ahe-dialog__body").replaceChildren(list);
   }
 
   function open() {
-    if (!dialog) {
-      const close = el("button", "ahe-switch__close", "×");
-      close.type = "button";
-      close.setAttribute("aria-label", "Close");
-      close.addEventListener("click", () => dialog.close());
-      dialog = el(
-        "dialog",
-        "ahe-switch",
-        el("div", "ahe-switch__header", el("h2", "ahe-switch__title", "Your orders"), close),
-        el("div", "ahe-switch__body"),
-      );
-      dialog.addEventListener("click", (e) => {
-        if (e.target === dialog) dialog.close();
-      });
-      document.body.append(dialog);
-    }
+    dialog ??= ahe.dialog("Your orders");
     dialog.showModal();
     render();
   }
