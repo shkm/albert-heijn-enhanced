@@ -1,46 +1,88 @@
+/* Styled like AH's own receipt box in the basket's right-hand column, using AH's theme tokens. */
 .ahe-diff {
-  margin: 0 0 16px;
-  padding: 12px 16px;
-  border: 1px solid #e0e0e0;
-  border-left: 4px solid #e65100;
+  margin-top: 12px;
+  padding: 24px 32px;
   border-radius: 8px;
+  background: var(--color-background-secondary-default, #f3f6f8);
+  color: var(--color-foreground-primary-default, #26313a);
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.ahe-diff .ahe-diff__title {
+  margin: 0 0 12px;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 700;
+}
+
+.ahe-diff .ahe-diff__note {
+  margin: 0;
   font-size: 14px;
   line-height: 20px;
-}
-
-.ahe-diff__title {
-  margin: 0 0 8px;
-  font-size: 16px;
-  font-weight: 600;
-}
-
-.ahe-diff__note,
-.ahe-diff__total {
-  margin: 0;
+  color: var(--color-foreground-secondary-default, #647887);
 }
 
 .ahe-diff__list {
-  margin: 0 0 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .ahe-diff__row {
   display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 2px 0;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.ahe-diff__row--added { --ahe-accent: var(--color-feedback-success-strong, #1e8542); }
+.ahe-diff__row--removed { --ahe-accent: var(--color-feedback-error-default, #d4183d); }
+.ahe-diff__row--changed { --ahe-accent: var(--color-feedback-attention-default, #ff7900); }
+
+.ahe-diff .ahe-diff__icon {
+  box-sizing: content-box;
+  flex-shrink: 0;
+  width: 12px;
+  height: 12px;
+  margin-top: 1px;
+  padding: 3px;
+  border-radius: 50%;
+  background: var(--ahe-accent);
+  fill: none;
+  stroke: #fff;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ahe-diff__product {
+  flex: 1;
+  min-width: 0;
+}
+
+.ahe-diff__row--removed .ahe-diff__product {
+  color: var(--color-foreground-secondary-default, #647887);
+  text-decoration: line-through;
 }
 
 .ahe-diff__change {
   flex-shrink: 0;
-  font-weight: 600;
+  font-weight: 700;
 }
 
-.ahe-diff__row--added .ahe-diff__change { color: #2e7d32; }
-.ahe-diff__row--removed .ahe-diff__change { color: #c62828; }
-.ahe-diff__row--removed .ahe-diff__product { text-decoration: line-through; opacity: 0.7; }
+.ahe-diff .ahe-diff__rule {
+  margin: 16px 0 12px;
+  border: 0;
+  border-top: 1px solid var(--color-border-subtle, #cfd3d8);
+}
 
 .ahe-diff__total {
-  font-weight: 600;
+  display: flex;
+  justify-content: space-between;
+  font-weight: 800;
 }
