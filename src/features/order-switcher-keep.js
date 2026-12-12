@@ -3,6 +3,11 @@
 // order-switcher.js puts a copy of it back, styled as AH's own.
 globalThis.aheOrderLink = null;
 {
+  // order-switcher.css relabels the item "Orders" under this class, from the first paint.
+  chrome.storage.sync.get(null).then((options) => {
+    if (featureEnabled("order-switcher", options)) document.documentElement.classList.add("ahe-order-switcher");
+  });
+
   const observer = new MutationObserver(() => {
     const item = document.querySelector('[data-testid="navigation-currentOrder"]');
     if (!item) return;

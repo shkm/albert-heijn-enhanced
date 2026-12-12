@@ -19,8 +19,8 @@ const FEATURES = [
     id: "order-switcher",
     category: "Orders",
     description:
-      "Makes \"Online bestellen\" in the header open a list of your upcoming orders, and keeps it " +
-      "there while you change an order. From the list you can switch to another order, optionally " +
+      "Renames \"Online bestellen\" in the header to \"Orders\", makes it open a list of your upcoming " +
+      "orders, and keeps it there while you change an order. From the list you can switch to another order, optionally " +
       "adding what you added to the other order.",
   },
   {

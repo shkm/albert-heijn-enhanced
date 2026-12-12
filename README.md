@@ -24,9 +24,9 @@ Browser extension that removes junk from the AH site and makes it more usable.
   changed and when the deadline is.
 - `idle-reminder`: the same panel shows when ah.nl has been unused for 3 minutes with unfinished
   changes. While it shows, the tab is titled "⚠️ Order not finished".
-- `order-switcher`: "Online bestellen" in the header opens a list of upcoming orders. While you
-  change an order, ah.nl removes that link (after showing it while the page loads); a copy of it
-  goes straight back in its place, so the header doesn't change. With an order open, the list
+- `order-switcher`: AH's "Online bestellen" in the header reads "Orders" and opens a list of
+  upcoming orders. While you change an order, ah.nl removes that link (after showing it while the
+  page loads); a copy of it goes straight back in its place, so the header doesn't change. With an order open, the list
   switches to another one: switching drops the current order's changes, or adds what you added
   to the other order on top of what it has (needs the same saved copy as above). Removed or
   lowered products aren't moved. With no order open, it links through to AH's page.

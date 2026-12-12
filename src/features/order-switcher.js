@@ -1,6 +1,6 @@
 // AH hides "Online bestellen" while an order is open for changes, and won't let you open another
-// one until you finish. This keeps "Online bestellen" in the header and makes it open a list of
-// orders that can switch between them, or link through to AH's page while no order is open.
+// one until you finish. This keeps the item in the header, labelled "Orders", and makes it open a
+// list of orders that can switch between them, or link through to AH's page while none is open.
 (async () => {
   if (!(await ahe.isEnabled("order-switcher"))) return;
 
@@ -206,7 +206,7 @@
       li.removeAttribute("data-testid");
     } else {
       // Only if the server sent no item at all.
-      const link = el("a", "ahe-switch-nav__link", "Online bestellen");
+      const link = el("a", "ahe-switch-nav__link", "Orders");
       link.href = ORDERING;
       li = el("li", "ahe-switch-nav", link);
     }
