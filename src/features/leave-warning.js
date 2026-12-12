@@ -14,21 +14,40 @@
   let lastActivity = Date.now();
   let shownWhileIdle = false;
   let pageTitle = document.title;
+  let refreshTimer = null;
+
+  // A reopened order is unfinished only if it differs from the submitted version. Without a
+  // saved copy that's unknown, so warn to be safe.
+  async function hasChanges() {
+    const orders = await ahe.loadOrders();
+    const snapshots = await ahe.updateSnapshots(orders);
+    const order = orders.find((o) => o.state === "REOPENED");
+    if (!order) return false;
+    const snapshot = snapshots[order.id];
+    return !ahe.snapshotMatches(order, snapshot) || ahe.diff(snapshot.lines, order.lines).length > 0;
+  }
 
   async function refresh() {
     lastUrl = location.href;
     try {
       const { order } = await ahe.gql("aheActiveOrder", QUERY);
       state = order?.state;
+      if (order == null) unfinished = false;
+      else if (order.state === "REOPENED") unfinished = await hasChanges();
       // A new order's state is unknown, so treat any unsubmitted order with items as unfinished.
-      unfinished =
-        order != null &&
-        (order.state === "REOPENED" ||
-          (!order.state.startsWith("SUBMITTED") && order.orderLines.length > 0));
+      else unfinished = !order.state.startsWith("SUBMITTED") && order.orderLines.length > 0;
     } catch (err) {
       console.warn("[Albert Heijn Enhanced] could not load active order", err);
     }
   }
+
+  // Basket edits don't change the URL, so check again shortly after the user clicks or types.
+  function scheduleRefresh() {
+    clearTimeout(refreshTimer);
+    refreshTimer = setTimeout(refresh, 1500);
+  }
+  document.addEventListener("click", scheduleRefresh, true);
+  document.addEventListener("change", scheduleRefresh, true);
 
   async function describe() {
     if (state !== "REOPENED") return [el("p", "ahe-dialog__note", "Your new order has products but isn't finished.")];
