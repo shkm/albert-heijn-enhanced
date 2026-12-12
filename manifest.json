@@ -8,7 +8,7 @@
   "content_scripts": [
     {
       "matches": ["https://www.ah.nl/*"],
-      "js": ["src/orders.js", "src/basket-diff.js"],
+      "js": ["src/orders.js", "src/basket-diff.js", "src/leave-warning.js"],
       "css": ["src/orders.css", "src/basket-diff.css"],
       "run_at": "document_idle"
     }
