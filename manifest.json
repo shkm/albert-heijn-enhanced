@@ -11,7 +11,7 @@
   },
   "permissions": ["storage", "declarativeNetRequest", "webRequest"],
   "host_permissions": ["https://www.ah.nl/*", "https://login.ah.nl/*", "https://api.ah.nl/*"],
-  "options_ui": { "page": "src/options.html" },
+  "options_ui": { "page": "src/options.html", "open_in_tab": true },
   "background": {
     "service_worker": "src/background.js",
     "scripts": ["src/background.js"]
