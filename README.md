@@ -41,6 +41,9 @@ Browser extension that makes ah.nl less annoying.
   bottom left. AH only puts these on its category pages, so the extension reads them from there
   in the background, one page at a time: the first two levels after a page loads, the next
   level when you open one. They are kept for a day.
+- `persistent-filters`: diet and allergy filters (Dieet, Allergie) stay picked: clicking a
+  category link applies the ones you picked before, skipping those the category doesn't offer.
+  AH combines filters with AND, so picking several can still leave few or no products.
 
 - `hide-onze-shops`, `hide-marketing-carousel`, `hide-recipe-lane`, `hide-uitgebreid-shoppen`:
   hide those sections. "Onze shops" and the marketing carousel are hidden on every page; the

@@ -66,10 +66,17 @@ const FEATURES = [
   },
   {
     id: "products-menu",
-    category: "Navigation",
+    category: "Producten",
     description:
       "Adds a sidebar to the Producten pages that lists the product categories, opened to the " +
       "category of the page you're on.",
+  },
+  {
+    id: "persistent-filters",
+    category: "Producten",
+    description:
+      "Remembers the diet and allergy filters you pick and applies them when you open another " +
+      "category, where it offers them.",
   },
   {
     id: "hide-onze-shops",

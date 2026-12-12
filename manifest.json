@@ -46,7 +46,8 @@
         "src/features/order-switcher.js",
         "src/features/bonus-box.js",
         "src/features/bonus-box-activate.js",
-        "src/features/products-menu.js"
+        "src/features/products-menu.js",
+        "src/features/persistent-filters.js"
       ],
       "css": [
         "src/core.css",
