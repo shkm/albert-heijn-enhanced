@@ -6,11 +6,15 @@ const HIDDEN_SECTIONS = [
   { id: "hide-recipe-lane", testid: "recipe-lane", frontPageOnly: true },
   { id: "hide-uitgebreid-shoppen", heading: "Uitgebreid shoppen", frontPageOnly: true },
   { id: "hide-spotlights", testid: "spotlight-ahrms" },
+  // Without the sidebar, these buttons are the only way down to a subcategory.
+  { id: "hide-taxonomy-buttons", testid: "product-results-taxonomy-buttons", needs: "products-menu" },
 ];
 
 (async () => {
   const options = await chrome.storage.sync.get(null);
-  const enabled = HIDDEN_SECTIONS.filter(({ id }) => featureEnabled(id, options));
+  const enabled = HIDDEN_SECTIONS.filter(
+    ({ id, needs }) => featureEnabled(id, options) && (!needs || featureEnabled(needs, options)),
+  );
   if (!enabled.length) return;
 
   function sectionsOf({ testid, heading }) {

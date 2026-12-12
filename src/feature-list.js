@@ -108,6 +108,14 @@ const FEATURES = [
     off: true,
     description: "Hides the spotlight ads between products on the product pages.",
   },
+  {
+    id: "hide-taxonomy-buttons",
+    category: "Hide sections",
+    off: true,
+    description:
+      "Hides the subcategory buttons at the top of category pages. Only while the products " +
+      "sidebar (products-menu) is on, which lists them too.",
+  },
 ];
 
 // `options` holds the stored feature:<id> values.
