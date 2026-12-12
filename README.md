@@ -32,14 +32,20 @@ Browser extension that makes ah.nl less annoying.
   extension opens AH's app login in a tab and you log in once. It keeps the app's login token in
   the browser's extension storage; the options page can forget it.
 
-Each feature can be turned off in the extension's options. A feature split off from another
-follows that one's setting until you change it.
+- `hide-onze-shops`, `hide-marketing-carousel`, `hide-recipe-lane`, `hide-uitgebreid-shoppen`:
+  hide those sections. "Onze shops" and the marketing carousel are hidden on every page; the
+  rest only on the front page. Off by default.
+Each feature can be turned on or off in the extension's options. A feature split off from
+another follows that one's setting until you change it.
 
 ## Adding a feature
 
 Add `src/features/<id>.js`, start it with `if (!(await ahe.isEnabled("<id>"))) return;`, list it
-in `manifest.json` after `src/core.js`, and describe it in `src/feature-list.js`. When splitting
-a feature in two, give the new one `splitFrom: "<old id>"` there.
+in `manifest.json` after `src/core.js` (`src/feature-list.js` loads earlier, at document_start),
+and describe it in `src/feature-list.js` with a
+`category`. Add `off: true` to start it disabled. When splitting a feature in two, give the new
+one `splitFrom: "<old id>"` there. To hide another section, add it to `HIDDEN_SECTIONS` in
+`src/features/hide-sections.js` instead of adding a file.
 
 ## Install
 

@@ -30,8 +30,12 @@
     },
     {
       "matches": ["https://www.ah.nl/*"],
+      "js": ["src/feature-list.js", "src/features/hide-sections.js"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["https://www.ah.nl/*"],
       "js": [
-        "src/feature-list.js",
         "src/core.js",
         "src/features/order-status.js",
         "src/features/order-card-details.js",

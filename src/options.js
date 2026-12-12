@@ -1,8 +1,15 @@
 (async () => {
   const options = await chrome.storage.sync.get(null);
-  const list = document.getElementById("features");
+  const container = document.getElementById("features");
+  const lists = {};
 
-  for (const { id, description } of FEATURES) {
+  for (const { id, category, description } of FEATURES) {
+    if (!lists[category]) {
+      const heading = document.createElement("h2");
+      heading.textContent = category;
+      lists[category] = document.createElement("ul");
+      container.append(heading, lists[category]);
+    }
     const key = `feature:${id}`;
     const checkbox = document.createElement("input");
     checkbox.type = "checkbox";
@@ -18,7 +25,7 @@
     label.append(checkbox, name, text);
     const item = document.createElement("li");
     item.append(label);
-    list.append(item);
+    lists[category].append(item);
   }
 
   const appLogin = document.getElementById("app-login");
