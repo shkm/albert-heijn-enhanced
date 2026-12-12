@@ -17,4 +17,10 @@ const FEATURES = [
     id: "leave-warning",
     description: "Asks for confirmation when you leave ah.nl while an order has unfinished changes.",
   },
+  {
+    id: "order-switcher",
+    description:
+      "While you change an order, adds a \"Your orders\" button to the header that lists your " +
+      "upcoming orders and switches to another one, optionally moving your changes along.",
+  },
 ];
