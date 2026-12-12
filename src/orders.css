@@ -1,10 +1,37 @@
 .ahe-status {
   display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 16px 10px 56px;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 6px;
+  /* Don't let the long product preview widen AH's card. */
+  contain: inline-size;
   font-size: 14px;
   line-height: 20px;
+}
+
+li[data-testid^="order-slot-"] .ahe-status {
+  margin-top: 0;
+  padding: 6px 16px 10px 56px;
+}
+
+.ahe-status__line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ahe-status__line > * {
+  flex-shrink: 0;
+}
+
+.ahe-status .ahe-status__preview {
+  flex-shrink: 1;
+}
+
+.ahe-status__preview {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .ahe-status__pill {
@@ -23,3 +50,4 @@
 .ahe-status--unfinished .ahe-status__pill { background: #e65100; }
 .ahe-status--empty .ahe-status__pill,
 .ahe-status--done .ahe-status__pill { background: #757575; }
+.ahe-status .ahe-status__pill--bundle { background: #1565c0; }
