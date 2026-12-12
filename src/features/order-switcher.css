@@ -3,21 +3,13 @@
   align-items: center;
 }
 
-/* AH's "Online bestellen" item and its copy read "Orders". The text is relabelled in CSS rather
-   than the DOM, so it's right from the first paint and React's markup is left alone. ::after is
-   AH's hover underline, so the label goes in ::before. */
-.ahe-order-switcher :is([data-testid="navigation-currentOrder"], [data-ahe-order-link]) a > span {
-  font-size: 0;
-}
-
-.ahe-order-switcher :is([data-testid="navigation-currentOrder"], [data-ahe-order-link]) a > span::before {
-  content: "Orders";
-  font-size: 16px;
+.ahe-order-switcher [data-testid="navigation-currentOrder"] {
+  display: none;
 }
 
 .ahe-switch-nav .ahe-switch-nav__link {
   padding: 0 12px;
-  color: inherit;
+  color: var(--color-action-primary-default, #00ade6);
   text-decoration: none;
 }
 

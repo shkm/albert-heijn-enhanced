@@ -1,5 +1,5 @@
 // AH hides "Online bestellen" while an order is open for changes, and won't let you open another
-// one until you finish. This keeps the item in the header, labelled "Orders", and makes it open a
+// one until you finish. This puts an "Orders" link in its place that is always there and opens a
 // list of orders that can switch between them, or link through to AH's page while none is open.
 (async () => {
   if (!(await ahe.isEnabled("order-switcher"))) return;
@@ -7,7 +7,6 @@
   const { el, gql } = ahe;
   const { slotLabel } = ahe;
   const ORDERING = "/kies-een-moment";
-  const OWN = '[data-testid="navigation-currentOrder"]';
   let dialog = null;
 
   // Without a matching snapshot the changes are unknown: null, not [].
@@ -194,52 +193,22 @@
     render();
   }
 
-  // AH renders its "Online bestellen" item on the server, then removes it once it sees an order
-  // is open. A copy goes back in its place straight away, so the header doesn't change.
-  // order-switcher-keep.js holds on to the item from before this script ran.
-  let ownItem = globalThis.aheOrderLink;
-
-  function standIn() {
-    let li;
-    if (ownItem) {
-      li = ownItem.cloneNode(true);
-      li.removeAttribute("data-testid");
-    } else {
-      // Only if the server sent no item at all.
-      const link = el("a", "ahe-switch-nav__link", "Orders");
-      link.href = ORDERING;
-      li = el("li", "ahe-switch-nav", link);
-    }
-    li.dataset.aheOrderLink = "";
-    return li;
-  }
+  // order-switcher.css hides AH's item under this class; it comes and goes with the open order.
+  document.documentElement.classList.add("ahe-order-switcher");
 
   function place() {
     const menu = document.querySelector('menu[class*="personalNavMenu"]');
-    if (!menu) return;
-    const own = menu.querySelector(`:scope > ${OWN}`);
-    const ours = menu.querySelector(":scope > [data-ahe-order-link]");
-    if (own) {
-      ownItem = own;
-      ours?.remove();
-    } else if (!ours) {
-      menu.prepend(standIn());
-    }
-  }
-
-  // Both AH's item and the copy open the dialog. Modified clicks still open AH's page.
-  document.addEventListener(
-    "click",
-    (e) => {
+    if (!menu || menu.querySelector(":scope > .ahe-switch-nav")) return;
+    const link = el("a", "ahe-switch-nav__link", "Orders");
+    link.href = ORDERING;
+    // Modified clicks still open AH's page.
+    link.addEventListener("click", (e) => {
       if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      const item = e.target.closest?.('menu[class*="personalNavMenu"] > li');
-      if (!item?.matches(`${OWN}, [data-ahe-order-link]`)) return;
       e.preventDefault();
-      e.stopPropagation();
       open();
-    },
-    true,
-  );
+    });
+    menu.prepend(el("li", "ahe-switch-nav", link));
+  }
 
   ahe.watchPage(place, place);
   place();

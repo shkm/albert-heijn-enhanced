@@ -39,8 +39,7 @@
       "js": [
         "src/feature-list.js",
         "src/features/hide-sections.js",
-        "src/features/products-menu-space.js",
-        "src/features/order-switcher-keep.js"
+        "src/features/products-menu-space.js"
       ],
       "run_at": "document_start"
     },
