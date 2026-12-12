@@ -193,10 +193,12 @@
     menu.prepend(el("li", "ahe-switch-nav", button));
   }
 
+  // Ask for the order list, not just the basket: when AH half logs you out, the basket still
+  // says an order is open but the list is missing, and the switcher would have nothing to show.
   async function refresh() {
     try {
-      const { order } = await gql("aheActiveOrder", "query aheActiveOrder { order { state } }");
-      if (order?.state === "REOPENED") {
+      const { orders } = await ahe.orderState();
+      if (orders.some((o) => o.active)) {
         if (!button) {
           button = el("button", "ahe-switch-nav__button", "Your orders");
           button.type = "button";
