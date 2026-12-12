@@ -42,8 +42,17 @@ SUBMITTED --orderReopen--> REOPENED --checkout--> SUBMITTED
   "submit order" mutation. The extension should link there, not submit itself.
 - **Not finishing before the deadline**: not documented. Most likely the last submitted version
   is delivered and the edits are lost. Unverified.
-- `orderFulfillments` already returns the draft (reopened) contents, not the last submitted ones.
-  The submitted version is not visible while an order is reopened.
+- The submitted version is not visible anywhere while an order is reopened (verified).
+  `order(id)`, `orderFulfillments`, `orderFulfillment(orderId)`, `basket` and the
+  `/mijnbestellingen/<id>` page all show the draft. Guessed fields (`submittedOrderLines`,
+  `originalOrderLines`, `previousOrderLines`, ...) don't exist, the bundles reference nothing like
+  it, and the API no longer suggests field names. To diff, save the lines while the order is
+  still SUBMITTED.
+- `Fulfillment.delivery.status` follows the order state: `SUBMITTED`, `REOPENED`, then
+  `DELIVERED` or `CANCELLED` (verified).
+- `order.reopened` is 0 for an order that was never reopened (verified). Assuming submit doesn't
+  change it, a copy saved while SUBMITTED with count `n` matches the reopened order only if it now
+  has `n + 1`.
 
 ## Useful operations
 
