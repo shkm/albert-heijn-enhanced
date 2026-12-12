@@ -8,7 +8,8 @@ Browser extension that makes ah.nl less annoying.
   products.
 - While you change an order, the winkelmandje shows what you added, removed and changed since
   you submitted it, and the price difference. This needs ah.nl to have been opened with the
-  extension while the order was still submitted: the extension saves a copy then.
+  extension while the order was still submitted: the extension saves a copy then. Nothing is
+  shown if the submitted order was empty, such as a new Bezorgbundel order.
 - Leaving ah.nl (closing the tab, going to another site) asks for confirmation while an order
   has unfinished changes. Moving around ah.nl, including to checkout, doesn't.
 

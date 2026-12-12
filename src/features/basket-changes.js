@@ -107,6 +107,10 @@
       return panel;
     }
 
+    // Bezorgbundel orders start out submitted with no lines. Then every product counts as added,
+    // which just repeats the basket.
+    if (Object.keys(snapshot.lines).length === 0) return null;
+
     const changes = diff(snapshot.lines, order.lines);
     if (changes.length === 0) {
       panel.append(el("p", "ahe-diff__note", "No changes yet."));
