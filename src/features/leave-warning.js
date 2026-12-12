@@ -2,6 +2,8 @@
   if (!(await ahe.isEnabled("leave-warning"))) return;
 
   const QUERY = `query aheActiveOrder { order { state orderLines { quantity } } }`;
+  const IDLE_MS = 3 * 60 * 1000;
+  const TAB_TITLE = "⚠️ Order not finished";
   const { el } = ahe;
 
   let unfinished = false;
@@ -9,6 +11,9 @@
   let goingToAh = false;
   let lastUrl = null;
   let dialog = null;
+  let lastActivity = Date.now();
+  let shownWhileIdle = false;
+  let pageTitle = document.title;
 
   async function refresh() {
     lastUrl = location.href;
@@ -48,9 +53,15 @@
   }
 
   // Browsers show their own fixed text in the leave popup. If the user clicks "Stay", this
-  // explains why it appeared.
+  // explains why it appeared. Also shown after a while without activity.
   async function explain() {
-    dialog ??= ahe.dialog("Your order isn't finished");
+    if (!dialog) {
+      dialog = ahe.dialog("Your order isn't finished");
+      // The tab title says it too, for when the user is in another tab.
+      dialog.addEventListener("close", () => {
+        if (document.title === TAB_TITLE) document.title = pageTitle;
+      });
+    }
     const actions = el("div", "ahe-dialog__actions");
     if (!location.pathname.startsWith("/mijnlijst")) {
       const basket = el("a", "ahe-dialog__button ahe-dialog__button--primary", "Go to basket");
@@ -67,7 +78,11 @@
       description = [el("p", "ahe-dialog__note", "Your order isn't finished.")];
     }
     dialog.querySelector(".ahe-dialog__body").replaceChildren(...description, actions);
-    if (!dialog.open) dialog.showModal();
+    if (!dialog.open) {
+      pageTitle = document.title;
+      document.title = TAB_TITLE;
+      dialog.showModal();
+    }
   }
 
   // AH moves between its apps with full page loads (e.g. to checkout), which also fire
@@ -89,6 +104,25 @@
     // Runs once the popup closes. If the user left, the page is gone and this does nothing.
     explain();
   });
+
+  // A reminder when the page sits unused, e.g. the user walked away mid-order.
+  for (const type of ["pointerdown", "pointermove", "keydown", "scroll"]) {
+    addEventListener(
+      type,
+      () => {
+        lastActivity = Date.now();
+        shownWhileIdle = false;
+      },
+      { capture: true, passive: true },
+    );
+  }
+  setInterval(async () => {
+    if (shownWhileIdle || Date.now() - lastActivity < IDLE_MS) return;
+    shownWhileIdle = true;
+    if (dialog?.open) return;
+    await refresh(); // The order may have been finished in another tab.
+    if (unfinished) explain();
+  }, 30 * 1000);
 
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") refresh();

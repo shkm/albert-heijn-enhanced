@@ -17,7 +17,8 @@ const FEATURES = [
     id: "leave-warning",
     description:
       "Asks for confirmation when you leave ah.nl while an order has unfinished changes, and " +
-      "if you stay, explains which order, what changed and the deadline.",
+      "if you stay or leave the page unused for 3 minutes, explains which order, what changed and " +
+        "the deadline.",
   },
   {
     id: "order-switcher",

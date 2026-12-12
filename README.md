@@ -13,7 +13,8 @@ Browser extension that makes ah.nl less annoying.
 - Leaving ah.nl (closing the tab, going to another site) asks for confirmation while an order
   has unfinished changes. Moving around ah.nl, including to checkout, doesn't. Browsers don't
   let sites change that popup's text, so if you choose to stay, a panel says which order isn't
-  finished, what changed and when the deadline is.
+  finished, what changed and when the deadline is. The same panel shows when the page has been
+  unused for 3 minutes. While it shows, the tab is titled "⚠️ Order not finished".
 - While you change an order, ah.nl hides "Online bestellen". A "Your orders" button takes its
   place: it lists upcoming orders and switches to another one. Switching drops the current
   order's changes, or adds what you added to the other order on top of what it has (needs the
