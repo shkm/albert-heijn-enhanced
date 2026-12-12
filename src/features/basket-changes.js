@@ -103,7 +103,7 @@
       const snapshots = await ahe.updateSnapshots(orders);
       if (request !== latestRequest) return;
 
-      const reopened = orders.find((o) => o.state === "REOPENED");
+      const reopened = orders.find((o) => o.active);
       view = onBasketPage() && reopened ? render(reopened, snapshots[reopened.id]) : null;
       place();
     } catch (err) {

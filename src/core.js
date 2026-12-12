@@ -22,16 +22,17 @@ globalThis.ahe = {
     return data;
   },
 
-  // Submitted and reopened orders, with lines summed per product.
+  // Submitted and reopened orders, with lines summed per product. Several orders can be
+  // reopened at once; `active` marks the one AH's basket currently edits.
   async loadOrders() {
-    const { orderFulfillments } = await ahe.gql(
+    const { active, orderFulfillments } = await ahe.gql(
       "aheOrderLines",
       `query aheOrderLines {
+        active: order { id }
         orderFulfillments {
           result {
             orderId
             closingDateTime
-            isSubscriptionOrder
             isSubscriptionOrder
             totalPrice { totalPrice { amount } }
             orderLines { quantity product { id title } }
@@ -57,9 +58,9 @@ globalThis.ahe = {
       return {
         id: String(f.orderId),
         state: f.delivery.status,
+        active: f.orderId === active?.id && f.delivery.status === "REOPENED",
         reopened: counts[`o${f.orderId}`]?.reopened,
         closing: new Date(f.closingDateTime),
-        bundle: f.isSubscriptionOrder,
         bundle: f.isSubscriptionOrder,
         slot: f.delivery.slot,
         total: f.totalPrice.totalPrice.amount,

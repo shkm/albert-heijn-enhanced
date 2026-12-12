@@ -20,7 +20,7 @@
   async function hasChanges() {
     const orders = await ahe.loadOrders();
     const snapshots = await ahe.updateSnapshots(orders);
-    const order = orders.find((o) => o.state === "REOPENED");
+    const order = orders.find((o) => o.active);
     if (!order) return false;
     const snapshot = snapshots[order.id];
     return !ahe.snapshotMatches(order, snapshot) || ahe.diff(snapshot.lines, order.lines).length > 0;
@@ -48,7 +48,7 @@
 
     const orders = await ahe.loadOrders();
     const snapshots = await ahe.updateSnapshots(orders);
-    const order = orders.find((o) => o.state === "REOPENED");
+    const order = orders.find((o) => o.active);
     if (!order) return [el("p", "ahe-dialog__note", "Your order isn't finished.")];
 
     const snapshot = snapshots[order.id];

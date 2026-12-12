@@ -12,7 +12,7 @@
   async function load() {
     const orders = await ahe.loadOrders();
     const snapshots = await ahe.updateSnapshots(orders);
-    const current = orders.find((o) => o.state === "REOPENED");
+    const current = orders.find((o) => o.active);
     const snapshot = current && snapshots[current.id];
     const changes = ahe.snapshotMatches(current ?? {}, snapshot) ? ahe.diff(snapshot.lines, current.lines) : null;
     const now = new Date();
@@ -153,9 +153,11 @@
       const isCurrent = order === state.current;
       // Bezorgbundel creates orders by itself; until something is added they're just a slot.
       const auto = order.bundle && items === 0 && !isCurrent;
+      // AH leaves an order reopened when another one is opened without finishing it first.
+      const alsoOpen = order.state === "REOPENED" && !isCurrent ? " · also open, not finished" : "";
       const meta = auto
         ? "Created by Bezorgbundel · empty"
-        : `${items} ${items === 1 ? "item" : "items"} · €${order.total.toFixed(2)}`;
+        : `${items} ${items === 1 ? "item" : "items"} · €${order.total.toFixed(2)}${alsoOpen}`;
       const action = isCurrent
         ? el("span", "ahe-switch__current", "Open")
         : ahe.button("Switch", false, () => {
