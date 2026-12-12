@@ -1,0 +1,25 @@
+.ahe-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 16px 10px 56px;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.ahe-status__pill {
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 12px;
+  color: #fff;
+}
+
+.ahe-status__details {
+  opacity: 0.8;
+}
+
+.ahe-status--submitted .ahe-status__pill { background: #2e7d32; }
+.ahe-status--unfinished .ahe-status__pill { background: #e65100; }
+.ahe-status--empty .ahe-status__pill,
+.ahe-status--done .ahe-status__pill { background: #757575; }

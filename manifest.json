@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "Albert Heijn Enhanced",
+  "version": "0.1.0",
+  "description": "Makes ah.nl less annoying. Shows what is in each upcoming order.",
+  "host_permissions": ["https://www.ah.nl/*"],
+  "content_scripts": [
+    {
+      "matches": ["https://www.ah.nl/*"],
+      "js": ["src/orders.js"],
+      "css": ["src/orders.css"],
+      "run_at": "document_idle"
+    }
+  ],
+  "browser_specific_settings": {
+    "gecko": { "id": "albert-heijn-enhanced@extension" }
+  }
+}
