@@ -1,5 +1,12 @@
 // Loaded before the features. Content scripts of one extension share a global scope.
 globalThis.ahe = {
+  // Features are on unless turned off in the options, so new features start enabled.
+  async isEnabled(id) {
+    const key = `feature:${id}`;
+    const options = await chrome.storage.sync.get(key);
+    return options[key] !== false;
+  },
+
   async gql(operationName, query) {
     const res = await fetch("/gql", {
       method: "POST",

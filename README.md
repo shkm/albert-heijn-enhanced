@@ -12,6 +12,13 @@ Browser extension that makes ah.nl less annoying.
 - Leaving ah.nl (closing the tab, going to another site) asks for confirmation while an order
   has unfinished changes. Moving around ah.nl, including to checkout, doesn't.
 
+Each feature can be turned off in the extension's options.
+
+## Adding a feature
+
+Add `src/features/<id>.js`, start it with `if (!(await ahe.isEnabled("<id>"))) return;`, list it
+in `manifest.json` after `src/core.js`, and describe it in `src/feature-list.js`.
+
 ## Install
 
 Chrome: `chrome://extensions` → Developer mode → Load unpacked → this folder.

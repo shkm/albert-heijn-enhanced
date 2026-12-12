@@ -1,6 +1,8 @@
 // AH's API only returns the draft of a reopened order, so we save each submitted order's lines
 // ourselves and diff the basket against that snapshot.
-(() => {
+(async () => {
+  if (!(await ahe.isEnabled("basket-changes"))) return;
+
   const FULFILLMENTS = `query aheBasketDiff {
     orderFulfillments {
       result {

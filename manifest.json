@@ -5,6 +5,7 @@
   "description": "Makes ah.nl less annoying. Shows what is in each upcoming order.",
   "permissions": ["storage"],
   "host_permissions": ["https://www.ah.nl/*"],
+  "options_ui": { "page": "src/options.html" },
   "content_scripts": [
     {
       "matches": ["https://www.ah.nl/*"],

@@ -1,4 +1,6 @@
-(() => {
+(async () => {
+  if (!(await ahe.isEnabled("order-status"))) return;
+
   const QUERY = `query aheOrders {
     active: order { id state }
     orderFulfillments {

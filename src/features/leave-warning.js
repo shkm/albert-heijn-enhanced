@@ -1,4 +1,6 @@
-(() => {
+(async () => {
+  if (!(await ahe.isEnabled("leave-warning"))) return;
+
   const QUERY = `query aheActiveOrder { order { state orderLines { quantity } } }`;
 
   let unfinished = false;
