@@ -20,4 +20,22 @@
     item.append(label);
     list.append(item);
   }
+
+  const appLogin = document.getElementById("app-login");
+  async function showAppLogin() {
+    const { appTokens } = await chrome.storage.local.get("appTokens");
+    if (!appTokens) {
+      appLogin.textContent = "Not logged in.";
+      return;
+    }
+    const forget = document.createElement("button");
+    forget.type = "button";
+    forget.textContent = "Forget AH app login";
+    forget.addEventListener("click", async () => {
+      await chrome.storage.local.remove("appTokens");
+      showAppLogin();
+    });
+    appLogin.replaceChildren("Logged in. ", forget);
+  }
+  showAppLogin();
 })();

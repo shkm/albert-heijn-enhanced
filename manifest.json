@@ -9,10 +9,25 @@
     "48": "icons/icon-48.png",
     "128": "icons/icon-128.png"
   },
-  "permissions": ["storage"],
-  "host_permissions": ["https://www.ah.nl/*"],
+  "permissions": ["storage", "declarativeNetRequest", "webRequest"],
+  "host_permissions": ["https://www.ah.nl/*", "https://login.ah.nl/*", "https://api.ah.nl/*"],
   "options_ui": { "page": "src/options.html" },
+  "background": {
+    "service_worker": "src/background.js",
+    "scripts": ["src/background.js"]
+  },
   "content_scripts": [
+    {
+      "matches": ["https://login.ah.nl/*"],
+      "js": ["src/login/sniff.js"],
+      "world": "MAIN",
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["https://login.ah.nl/*"],
+      "js": ["src/login/relay.js"],
+      "run_at": "document_start"
+    },
     {
       "matches": ["https://www.ah.nl/*"],
       "js": [
@@ -23,14 +38,18 @@
         "src/features/basket-changes.js",
         "src/features/leave-warning.js",
         "src/features/idle-reminder.js",
-        "src/features/order-switcher.js"
+        "src/features/order-switcher.js",
+        "src/features/bonus-box.js",
+        "src/features/bonus-box-activate.js"
       ],
       "css": [
         "src/core.css",
         "src/features/order-status.css",
         "src/features/order-card-details.css",
         "src/features/basket-changes.css",
-        "src/features/order-switcher.css"
+        "src/features/order-switcher.css",
+        "src/features/bonus-box.css",
+        "src/features/bonus-box-activate.css"
       ],
       "run_at": "document_idle"
     }

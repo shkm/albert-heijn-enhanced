@@ -1,0 +1,82 @@
+/* Colours come from AH's own design tokens so light and dark mode both match. */
+.ahe-bonus {
+  margin: 32px 0;
+  color: var(--color-foreground-primary-default, #26313a);
+}
+
+.ahe-bonus .ahe-bonus__heading {
+  margin: 0;
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 800;
+}
+
+.ahe-bonus .ahe-bonus__note {
+  margin: 4px 0 0;
+  color: var(--color-foreground-secondary-default, #647887);
+}
+
+.ahe-bonus .ahe-bonus__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 12px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ahe-bonus .ahe-bonus__card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  border: 1px solid var(--color-border-primary-default, #d9dee2);
+  border-radius: 8px;
+}
+
+.ahe-bonus .ahe-bonus__image {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+
+.ahe-bonus .ahe-bonus__label {
+  align-self: flex-start;
+  margin: 8px 0 4px;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: var(--color-feedback-attention-default, #ff7900);
+  color: #fff;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 700;
+}
+
+.ahe-bonus .ahe-bonus__title,
+.ahe-bonus .ahe-bonus__unit,
+.ahe-bonus .ahe-bonus__price {
+  margin: 0;
+}
+
+.ahe-bonus .ahe-bonus__title {
+  font-weight: 700;
+}
+
+.ahe-bonus .ahe-bonus__unit {
+  color: var(--color-foreground-secondary-default, #647887);
+  font-size: 14px;
+}
+
+.ahe-bonus .ahe-bonus__price {
+  margin-top: auto;
+}
+
+.ahe-bonus .ahe-bonus__price strong {
+  color: var(--color-feedback-attention-default, #ff7900);
+  font-size: 18px;
+}
+
+.ahe-bonus .ahe-bonus__price s {
+  color: var(--color-foreground-secondary-default, #647887);
+  font-size: 14px;
+}

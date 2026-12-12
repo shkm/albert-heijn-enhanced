@@ -23,6 +23,13 @@ Browser extension that makes ah.nl less annoying.
   button takes its place: it lists upcoming orders and switches to another one. Switching drops
   the current order's changes, or adds what you added to the other order on top of what it has
   (needs the same saved copy as above). Removed or lowered products aren't moved.
+- `bonus-box`: the Mijn Bonus Box page (`/bonus/bonusbox`) only lists deals you activated in the
+  app. Below them, the extension lists the ones you haven't activated yet, for the week of the
+  order you're changing (or the current week if none is open), with how many picks are left.
+- `bonus-box-activate`: each of those deals gets an Activate button, which asks first:
+  activating can't be undone. AH only lets its app activate deals, so the first time, the
+  extension opens AH's app login in a tab and you log in once. It keeps the app's login token in
+  the browser's extension storage; the options page can forget it.
 
 Each feature can be turned off in the extension's options. A feature split off from another
 follows that one's setting until you change it.

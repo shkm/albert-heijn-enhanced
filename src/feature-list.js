@@ -37,6 +37,19 @@ const FEATURES = [
       "While you change an order, adds a \"Your orders\" button to the header that lists your " +
       "upcoming orders and switches to another one, optionally adding what you added to the other order.",
   },
+  {
+    id: "bonus-box",
+    description:
+      "On the Mijn Bonus Box page, also shows the deals you haven't activated yet for the week " +
+      "of the order you're changing, and how many picks are left.",
+  },
+  {
+    id: "bonus-box-activate",
+    splitFrom: "bonus-box",
+    description:
+      "Adds an Activate button to those deals. Needs a one-time login with AH's app login, " +
+      "because AH only lets its app activate deals.",
+  },
 ];
 
 // Features are on unless turned off, so new features start enabled. `options` holds the stored
