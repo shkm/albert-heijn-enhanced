@@ -102,6 +102,12 @@ const FEATURES = [
     off: true,
     description: "Hides the \"Uitgebreid shoppen\" section on the front page.",
   },
+  {
+    id: "hide-spotlights",
+    category: "Hide sections",
+    off: true,
+    description: "Hides the spotlight ads between products on the product pages.",
+  },
 ];
 
 // `options` holds the stored feature:<id> values.

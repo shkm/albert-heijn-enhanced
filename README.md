@@ -45,9 +45,10 @@ Browser extension that makes ah.nl less annoying.
   category link applies the ones you picked before, skipping those the category doesn't offer.
   AH combines filters with AND, so picking several can still leave few or no products.
 
-- `hide-onze-shops`, `hide-marketing-carousel`, `hide-recipe-lane`, `hide-uitgebreid-shoppen`:
-  hide those sections. "Onze shops" and the marketing carousel are hidden on every page; the
-  rest only on the front page. Off by default.
+- `hide-onze-shops`, `hide-marketing-carousel`, `hide-recipe-lane`, `hide-uitgebreid-shoppen`,
+  `hide-spotlights`: hide those sections. "Onze shops", the marketing carousel and the
+  spotlights (ads between products) are hidden on every page; the rest only on the front page.
+  Off by default.
 Each feature can be turned on or off in the extension's options. A feature split off from
 another follows that one's setting until you change it.
 

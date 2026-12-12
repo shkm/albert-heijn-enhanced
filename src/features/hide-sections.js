@@ -5,6 +5,7 @@ const HIDDEN_SECTIONS = [
   { id: "hide-marketing-carousel", testid: "marketing-carousel" },
   { id: "hide-recipe-lane", testid: "recipe-lane", frontPageOnly: true },
   { id: "hide-uitgebreid-shoppen", heading: "Uitgebreid shoppen", frontPageOnly: true },
+  { id: "hide-spotlights", selector: ".spotlight-ahrms" },
 ];
 
 (async () => {
@@ -12,8 +13,9 @@ const HIDDEN_SECTIONS = [
   const enabled = HIDDEN_SECTIONS.filter(({ id }) => featureEnabled(id, options));
   if (!enabled.length) return;
 
-  function sectionsOf({ testid, heading }) {
+  function sectionsOf({ testid, selector, heading }) {
     if (testid) return [...document.querySelectorAll(`[data-testid="${testid}"]`)];
+    if (selector) return [...document.querySelectorAll(selector)];
     return [...document.querySelectorAll("h1, h2, h3")]
       .filter((h) => h.textContent.trim() === heading)
       // The section is the nearest AH grid around the title; its class names are hashed.
