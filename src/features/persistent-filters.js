@@ -2,7 +2,13 @@
   if (!(await ahe.isEnabled("persistent-filters"))) return;
   await ahe.categories.ready;
 
-  const values = (url, param) => url.searchParams.get(param)?.split(",").filter(Boolean) ?? [];
+  // Only MULTIPLE filters list several values, comma-separated. Others take one value, which can
+  // hold a comma itself: a price range such as "[100,300)".
+  function values(url, param, type) {
+    const value = url.searchParams.get(param);
+    if (!value) return [];
+    return type === "MULTIPLE" ? value.split(",").filter(Boolean) : [value];
+  }
 
   let { filters = {} } = await chrome.storage.sync.get("filters");
   chrome.storage.onChanged.addListener((changes) => {
@@ -11,22 +17,30 @@
 
   const hasSaved = () => Object.values(filters).some((vs) => vs?.length);
 
-  // Saved values that `offered` lists, by param. Params a category doesn't offer are left out.
+  // Saved values the category offers, by param. A price range is any amount, not one of the
+  // category's buckets, so it applies wherever the category has a price filter.
   function wanted(offered) {
-    return Object.keys(offered).map((param) => [param, (filters[param] ?? []).filter((v) => offered[param].includes(v))]);
+    return Object.entries(offered).map(([param, { type, values: offeredValues }]) => {
+      const saved = filters[param] ?? [];
+      if (type === "RANGE") return [param, offeredValues.length ? saved : []];
+      return [param, saved.filter((v) => offeredValues.includes(v))];
+    });
   }
 
   // Apply only what the user toggled, so saved values the current category doesn't offer stay.
   async function remember(before, after) {
     const next = { ...filters };
     const offered = await ahe.categories.filters(after.pathname).catch(() => ({}));
-    for (const param of Object.keys(offered)) {
-      const was = values(before, param);
-      const now = values(after, param);
+    for (const [param, { type }] of Object.entries(offered)) {
+      const was = values(before, param, type);
+      const now = values(after, param, type);
       const added = now.filter((v) => !was.includes(v));
       const removed = was.filter((v) => !now.includes(v));
       if (!added.length && !removed.length) continue;
-      next[param] = [...new Set([...(next[param] ?? []), ...added])].filter((v) => !removed.includes(v));
+      next[param] =
+        type === "MULTIPLE"
+          ? [...new Set([...(next[param] ?? []), ...added])].filter((v) => !removed.includes(v))
+          : now;
     }
     await chrome.storage.sync.set({ filters: next });
   }

@@ -8,22 +8,45 @@
 
   const idOf = (href) => href.match(/^\/producten\/(\d+)\//)?.[1];
 
-  // The values a category offers for each filter (`{ paramName: [values] }`), from the Next.js
-  // data in its HTML. Facets and quick filters both list their values after their paramName.
-  // A value it doesn't offer gives "Geen resultaten" (AH combines values with AND).
-  function offeredIn(html) {
-    const text = html.replaceAll('\\"', '"');
-    const offered = {};
-    let name;
-    for (const m of text.matchAll(/"paramName":"([^"]+)"|"paramValue":(?:"([^"]+)"|(true))/g)) {
-      if (m[1]) {
-        name = m[1];
-        offered[name] ??= [];
-      } else if (name) {
-        offered[name].push(m[2] ?? "true");
-      }
+  // The JSON object that starts at `start` in `text`. Strings can hold brackets, such as the
+  // price range "[0,100)", so they're skipped.
+  function objectAt(text, start) {
+    let depth = 0;
+    let inString = false;
+    for (let i = start; i < text.length; i++) {
+      const c = text[i];
+      if (inString) {
+        if (c === "\\") i++;
+        else if (c === '"') inString = false;
+      } else if (c === '"') inString = true;
+      else if (c === "{" || c === "[") depth++;
+      else if ((c === "}" || c === "]") && --depth === 0) return JSON.parse(text.slice(start, i + 1));
     }
-    return offered;
+  }
+
+  // The filters a category offers (`{ paramName: { type, values } }`), from the Next.js data in
+  // its HTML. Values without products are left out: one would give "Geen resultaten", since AH
+  // combines filters with AND. Types are MULTIPLE, SINGLE and RANGE (price).
+  function facetsIn(html) {
+    // The data is a JS string literal inside the HTML; undo its escaping.
+    const text = html.replaceAll('\\"', '"').replaceAll("\\\\", "\\");
+    const start = text.indexOf('{"facets":[');
+    if (start < 0) return {};
+    let data;
+    try {
+      data = objectAt(text, start);
+    } catch (err) {
+      console.warn("[Albert Heijn Enhanced] could not read filters", err);
+      return {};
+    }
+    const facets = {};
+    const add = (name, type, value, matches) => {
+      const facet = (facets[name] ??= { type, values: [] });
+      if (matches > 0 && !facet.values.includes(String(value))) facet.values.push(String(value));
+    };
+    for (const f of data?.facets ?? []) for (const o of f.options) add(f.paramName, f.type, o.paramValue, o.matches);
+    for (const q of data?.quickFilters ?? []) add(q.paramName, q.facet?.type, q.paramValue, q.matches);
+    return facets;
   }
 
   // /producten has a card per top-level category, a category page a button per subcategory.
@@ -43,7 +66,7 @@
         image: a.querySelector("img")?.getAttribute("src") ?? null,
       }))
       .filter((c) => idOf(c.href) && c.name);
-    return { children, filters: offeredIn(html) };
+    return { children, facets: facetsIn(html) };
   }
 
   // The cache entry for `href` if loaded in the last day, else undefined.
@@ -56,9 +79,9 @@
     return fresh(href)?.children;
   }
 
-  // Entries cached before filters were stored have no `filters`, so they count as unknown.
+  // Older entries have no `facets`, so they count as unknown.
   function knownFilters(href) {
-    return fresh(href)?.filters;
+    return fresh(href)?.facets;
   }
 
   // One fetch per page at a time; both children() and filters() share it.
@@ -87,7 +110,7 @@
   function filters(href) {
     const hit = knownFilters(href);
     if (hit) return Promise.resolve(hit);
-    return load(href).then((page) => page.filters);
+    return load(href).then((page) => page.facets);
   }
 
   // One page at a time, so it doesn't compete with AH's own requests. Takes { href } objects.
