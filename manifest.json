@@ -20,7 +20,8 @@
         "src/features/order-status.js",
         "src/features/basket-changes.js",
         "src/features/leave-warning.js",
-        "src/features/order-switcher.js"
+        "src/features/order-switcher.js",
+        "src/features/persistent-filters.js"
       ],
       "css": [
         "src/core.css",
