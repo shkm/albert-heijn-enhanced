@@ -1,6 +1,6 @@
 # Albert Heijn Enhanced
 
-Browser extension that makes ah.nl less annoying.
+Browser extension that removes junk from the AH site and makes it more usable.
 
 - `order-status`: order cards show their status (submitted, not finished, empty), item count
   and total.
