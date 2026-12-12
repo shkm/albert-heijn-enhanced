@@ -99,6 +99,8 @@
   }
 
   let header = null;
+  // compact-navigation can shrink the header after the panel has been placed.
+  const headerResize = new ResizeObserver(() => fitBelowHeader());
 
   function findHeader() {
     const li = document.querySelector('li[data-testid="navigation-products"]');
@@ -110,7 +112,11 @@
   // AH's header is fixed and changes height as its banners scroll away; start below it.
   // Forces layout, so only call it on navigation, scroll and while the header is unknown.
   function fitBelowHeader() {
-    if (!header?.isConnected) header = findHeader();
+    if (!header?.isConnected) {
+      headerResize.disconnect();
+      header = findHeader();
+      if (header) headerResize.observe(header);
+    }
     // It slides up out of view on scroll, so its bottom can be above the window.
     panel.style.top = `${Math.max(0, header?.getBoundingClientRect().bottom ?? 0)}px`;
   }
