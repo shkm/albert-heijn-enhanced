@@ -23,6 +23,6 @@ const FEATURES = [
     id: "order-switcher",
     description:
       "While you change an order, adds a \"Your orders\" button to the header that lists your " +
-      "upcoming orders and switches to another one, optionally moving your changes along.",
+      "upcoming orders and switches to another one, optionally adding what you added to the other order.",
   },
 ];

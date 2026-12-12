@@ -16,7 +16,8 @@ Browser extension that makes ah.nl less annoying.
   finished, what changed and when the deadline is.
 - While you change an order, ah.nl hides "Online bestellen". A "Your orders" button takes its
   place: it lists upcoming orders and switches to another one. Switching drops the current
-  order's changes, or moves them to the other order (needs the same saved copy as above).
+  order's changes, or adds what you added to the other order on top of what it has (needs the
+  same saved copy as above). Removed or lowered products aren't moved.
 
 Each feature can be turned off in the extension's options.
 

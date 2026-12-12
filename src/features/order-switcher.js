@@ -28,18 +28,18 @@
     if (result == null || (result.status && result.status !== "SUCCESS")) throw new Error(`${field} failed`);
   }
 
-  // Applies each change as a difference, so products already in the target order add up.
-  async function moveChanges(changes, target) {
+  // Only increases carry over, so moving never takes products out of the other order.
+  const additions = (changes) =>
+    changes.filter((c) => c.now > c.was).map((c) => ({ id: c.id, title: c.title, quantity: c.now - c.was }));
+
+  // Adds on top of what the target order already has.
+  async function moveAdditions(items, target) {
     const add = [];
     const update = [];
-    const remove = [];
-    for (const { id, was, now } of changes) {
+    for (const { id, quantity } of items) {
       const had = target.lines[id]?.quantity ?? 0;
-      const quantity = Math.max(0, had + now - was);
-      if (quantity === had) continue;
       if (had === 0) add.push({ id: Number(id), quantity });
-      else if (quantity === 0) remove.push({ id: Number(id) });
-      else update.push({ id: Number(id), quantity });
+      else update.push({ id: Number(id), quantity: had + quantity });
     }
     if (add.length > 0) {
       await mutate(
@@ -57,18 +57,10 @@
         "basketItemsUpdate",
       );
     }
-    if (remove.length > 0) {
-      await mutate(
-        "aheDelete",
-        "mutation aheDelete($items: [BasketDelete!]!) { basketItemsDelete(items: $items) { __typename } }",
-        { items: remove },
-        "basketItemsDelete",
-      );
-    }
   }
 
   // AH allows one open order, so the current one goes back to its submitted version first.
-  async function switchTo(target, changes) {
+  async function switchTo(target, items) {
     let reverted = false;
     try {
       await mutate("aheRevert", "mutation aheRevert { orderActiveDelete { status } }", {}, "orderActiveDelete");
@@ -79,11 +71,11 @@
         { id: Number(target.id) },
         "orderReopen",
       );
-      if (changes) await moveChanges(changes, target);
+      if (items) await moveAdditions(items, target);
       location.assign("/mijnlijst");
     } catch (err) {
       console.warn("[Albert Heijn Enhanced] could not switch order", err);
-      const lost = reverted && changes?.length ? ` Not moved: ${changes.map((c) => c.title).join(", ")}.` : "";
+      const lost = reverted && items?.length ? ` Not moved: ${items.map((i) => i.title).join(", ")}.` : "";
       showMessage(`Switching failed.${lost} Reload the page to see where things are.`);
     }
   }
@@ -94,29 +86,42 @@
 
   function confirmSwitch({ current, changes }, target) {
     const body = dialog.querySelector(".ahe-dialog__body");
+    const items = changes && additions(changes);
     const go = (move) => {
       showMessage("Switching…");
-      switchTo(target, move ? changes : null);
+      switchTo(target, move ? items : null);
     };
     const cancel = ahe.button("Cancel", false, () => render());
-
-    if (changes === null) {
+    const dropOnly = (text) =>
       body.replaceChildren(
-        el(
-          "p",
-          "ahe-dialog__note",
-          `Your changes to ${slotLabel(current)} weren't saved by the extension, so they can't be ` +
-            "moved. Switching drops them.",
-        ),
+        el("p", "ahe-dialog__note", text),
         el("div", "ahe-dialog__actions", ahe.button("Drop changes and switch", true, () => go(false)), cancel),
+      );
+
+    if (items === null) {
+      dropOnly(
+        `Your changes to ${slotLabel(current)} weren't saved by the extension, so they can't be ` +
+          "moved. Switching drops them.",
+      );
+      return;
+    }
+    if (items.length === 0) {
+      dropOnly(
+        `You only removed or lowered products in ${slotLabel(current)}. Those aren't moved, so ` +
+          "switching drops them.",
       );
       return;
     }
 
-    const count = `${changes.length} ${changes.length === 1 ? "product" : "products"}`;
+    const count = `${items.length} ${items.length === 1 ? "product" : "products"}`;
+    const skipped = items.length < changes.length ? " Removed or lowered products aren't moved." : "";
     body.replaceChildren(
-      el("p", "ahe-dialog__note", `You changed ${count} in ${slotLabel(current)}. Move them to ${slotLabel(target)}?`),
-      ahe.changeList(changes),
+      el(
+        "p",
+        "ahe-dialog__note",
+        `You added ${count} to ${slotLabel(current)}. Add them to ${slotLabel(target)} too?${skipped}`,
+      ),
+      el("ul", "ahe-dialog__changes", ...items.map((i) => el("li", "", `${i.title}: +${i.quantity}`))),
       el(
         "div",
         "ahe-dialog__actions",
