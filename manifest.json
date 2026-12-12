@@ -47,7 +47,8 @@
         "src/features/bonus-box.js",
         "src/features/bonus-box-activate.js",
         "src/features/products-menu.js",
-        "src/features/persistent-filters.js"
+        "src/features/persistent-filters.js",
+        "src/features/compact-filters.js"
       ],
       "css": [
         "src/core.css",
@@ -58,7 +59,8 @@
         "src/features/order-switcher.css",
         "src/features/bonus-box.css",
         "src/features/bonus-box-activate.css",
-        "src/features/products-menu.css"
+        "src/features/products-menu.css",
+        "src/features/compact-filters.css"
       ],
       "run_at": "document_idle"
     }

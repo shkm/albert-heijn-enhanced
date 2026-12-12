@@ -1,0 +1,32 @@
+/* AH's class names are hashed per build, so match on data-testid and the unhashed suffix. */
+
+.ahe-compact-filters [data-testid="product-results-quick-filter-lane"] {
+  margin: 8px 0 16px;
+}
+
+.ahe-compact-filters [data-testid="product-results-quick-filters"] {
+  gap: 6px;
+}
+
+.ahe-compact-filters [data-testid="product-results-quick-filters"] > button {
+  height: 28px;
+  padding: 0 10px;
+  gap: 4px;
+}
+
+/* The "filters applied" dot on Filter en sorteer; at full size it covers the text. */
+.ahe-compact-filters [data-testid="product-results-compact-header-filter-button"] > [class*="_dot"] {
+  width: 8px;
+  height: 8px;
+}
+
+.ahe-compact-filters [data-testid="product-results-quick-filters"] > button [class*="_text"],
+.ahe-compact-filters [data-testid="product-results-quick-filters"] > button [class*="_amount"] {
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.ahe-compact-filters [data-testid="product-results-quick-filters"] > button svg {
+  width: 16px;
+  height: 16px;
+}

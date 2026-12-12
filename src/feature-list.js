@@ -79,6 +79,11 @@ const FEATURES = [
       "category, where it offers them.",
   },
   {
+    id: "compact-filters",
+    category: "Producten",
+    description: "Makes the filter buttons above the products smaller, so they take less space.",
+  },
+  {
     id: "hide-onze-shops",
     category: "Hide sections",
     off: true,

@@ -44,6 +44,8 @@ Browser extension that makes ah.nl less annoying.
 - `persistent-filters`: diet and allergy filters (Dieet, Allergie) stay picked: clicking a
   category link applies the ones you picked before, skipping those the category doesn't offer.
   AH combines filters with AND, so picking several can still leave few or no products.
+- `compact-filters`: the filter buttons above the products are smaller, so they take about half
+  the height.
 
 - `hide-onze-shops`, `hide-marketing-carousel`, `hide-recipe-lane`, `hide-uitgebreid-shoppen`,
   `hide-spotlights`: hide those sections. "Onze shops", the marketing carousel and the
