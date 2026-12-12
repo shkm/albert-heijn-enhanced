@@ -1,0 +1,48 @@
+/* AH's class names are hashed per build, so match on data-testid and the unhashed suffix.
+   Desktop header only: below 1024px AH shows a different header. */
+
+@media (min-width: 1024px) {
+  /* Space kept for the fixed header in the page flow: top bar + main row. */
+  .ahe-compact-navigation header > div[class*="_placeholder"] {
+    --header-base-height: 92px;
+  }
+
+  /* AH places the Recepten/Meer menus at a fixed 132px. */
+  .ahe-compact-navigation [class*="_megaMenuOverlay"] {
+    top: calc(92px + var(--mega-menu-delivery-offset, 0px));
+    height: calc(100% - 92px - var(--mega-menu-delivery-offset, 0px));
+  }
+
+  /* Top bar: Weergave, Win- en spaaracties, ... and the USPs. */
+  .ahe-compact-navigation div[class*="_root"]:has(> [class*="_bar"] > [data-testid="top-bar-links"]) {
+    height: 28px;
+  }
+
+  .ahe-compact-navigation [class*="_bar"]:has(> [data-testid="top-bar-links"]) {
+    height: 27px;
+  }
+
+  /* Main row: logo, Producten, Bonus, ..., search, account and basket. */
+  .ahe-compact-navigation nav[class*="_container"]:has([data-testid="nav-logo"]) {
+    height: 64px;
+  }
+
+  .ahe-compact-navigation [data-testid="nav-logo"] svg {
+    height: 26px;
+  }
+
+  .ahe-compact-navigation [class*="_mainMenuItemAnchorText"],
+  .ahe-compact-navigation [class*="_menuDropdownButtonText"] {
+    font-size: 15px;
+  }
+
+  .ahe-compact-navigation [data-testid="navigation-search"],
+  .ahe-compact-navigation [data-testid="navigation-search"] input {
+    height: 40px;
+  }
+
+  .ahe-compact-navigation [data-testid="navigation-search"] input {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+}

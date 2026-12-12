@@ -3,6 +3,11 @@
 // it's set itself, it follows that feature's setting. off: starts disabled.
 const FEATURES = [
   {
+    id: "compact-navigation",
+    category: "General",
+    description: "Makes the header at the top of every page less tall, so more of the page fits on screen.",
+  },
+  {
     id: "order-status",
     category: "Orders",
     description: "Shows each order's status (submitted, not finished, empty), item count and total on its card.",

@@ -61,7 +61,8 @@
         "src/features/products-menu.js",
         "src/features/breadcrumb-menus.js",
         "src/features/persistent-filters.js",
-        "src/features/compact-filters.js"
+        "src/features/compact-filters.js",
+        "src/features/compact-navigation.js"
       ],
       "css": [
         "src/core.css",
@@ -74,7 +75,8 @@
         "src/features/bonus-box-activate.css",
         "src/features/products-menu.css",
         "src/features/breadcrumb-menus.css",
-        "src/features/compact-filters.css"
+        "src/features/compact-filters.css",
+        "src/features/compact-navigation.css"
       ],
       "run_at": "document_idle"
     }
