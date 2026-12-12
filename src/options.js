@@ -24,9 +24,27 @@
     const label = document.createElement("label");
     label.append(checkbox, name, text);
     const item = document.createElement("li");
+    item.dataset.search = `${id} ${category} ${description}`.toLowerCase();
     item.append(label);
     lists[category].append(item);
   }
+
+  const search = document.getElementById("search");
+  const noMatch = document.getElementById("no-match");
+  search.addEventListener("input", () => {
+    const words = search.value.toLowerCase().split(/\s+/).filter(Boolean);
+    let any = false;
+    for (const list of Object.values(lists)) {
+      let shown = false;
+      for (const item of list.children) {
+        item.hidden = !words.every((w) => item.dataset.search.includes(w));
+        shown ||= !item.hidden;
+      }
+      list.hidden = list.previousElementSibling.hidden = !shown;
+      any ||= shown;
+    }
+    noMatch.hidden = any;
+  });
 
   const appLogin = document.getElementById("app-login");
   async function showAppLogin() {
