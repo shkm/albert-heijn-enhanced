@@ -26,4 +26,10 @@ const FEATURES = [
       "While you change an order, adds a \"Your orders\" button to the header that lists your " +
       "upcoming orders and switches to another one, optionally adding what you added to the other order.",
   },
+  {
+    id: "persistent-filters",
+    description:
+      "Remembers the diet and allergy filters you pick and applies them when you open another " +
+      "category, where it offers them.",
+  },
 ];

@@ -19,6 +19,9 @@ Browser extension that makes ah.nl less annoying.
   place: it lists upcoming orders and switches to another one. Switching drops the current
   order's changes, or adds what you added to the other order on top of what it has (needs the
   same saved copy as above). Removed or lowered products aren't moved.
+- Diet and allergy filters (Dieet, Allergie) stay picked: clicking a category link applies the
+  ones you picked before, skipping those the category doesn't offer. AH combines filters with
+  AND, so picking several can still leave few or no products.
 
 Each feature can be turned off in the extension's options.
 
