@@ -75,6 +75,8 @@
       console.warn("[Albert Heijn Enhanced] could not switch order", err);
       const lost = reverted && items?.length ? ` Not moved: ${items.map((i) => i.title).join(", ")}.` : "";
       showMessage(`Switching failed.${lost} Reload the page to see where things are.`);
+    } finally {
+      ahe.invalidateOrders();
     }
   }
 

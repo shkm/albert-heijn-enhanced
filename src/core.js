@@ -89,23 +89,40 @@ globalThis.ahe = {
   },
 
   // Orders and their snapshots. Features ask at the same moments (page load, after a click), so
-  // calls made while one is running share its result.
-  pendingOrderState: null,
+  // calls made while one is loading share it, and so do calls within 30s of it loading. Failures
+  // aren't kept. Basket changes call invalidateOrders() first.
+  orderCache: null,
   orderState() {
-    ahe.pendingOrderState ??= (async () => {
-      try {
-        const orders = await ahe.loadOrders();
-        if (orders === null) {
-          // Keep the snapshots: updating them from no list would drop them all.
-          const { snapshots = {} } = await chrome.storage.local.get("snapshots");
-          return { orders: [], snapshots };
-        }
-        return { orders, snapshots: await ahe.updateSnapshots(orders) };
-      } finally {
-        ahe.pendingOrderState = null;
+    const cache = ahe.orderCache;
+    if (cache && (cache.until === null || Date.now() < cache.until)) return cache.promise;
+
+    const entry = { started: Date.now(), until: null };
+    entry.promise = (async () => {
+      const orders = await ahe.loadOrders();
+      if (orders === null) {
+        // Keep the snapshots: updating them from no list would drop them all.
+        const { snapshots = {} } = await chrome.storage.local.get("snapshots");
+        return { orders: [], snapshots };
       }
-    })();
-    return ahe.pendingOrderState;
+      return { orders, snapshots: await ahe.updateSnapshots(orders) };
+    })().then(
+      (state) => {
+        entry.until = Date.now() + 30000;
+        return state;
+      },
+      (err) => {
+        if (ahe.orderCache === entry) ahe.orderCache = null;
+        throw err;
+      },
+    );
+    ahe.orderCache = entry;
+    return entry.promise;
+  },
+
+  // With `since`, only drops orders loaded before then, so callers reacting to the same change
+  // share one reload.
+  invalidateOrders(since = Infinity) {
+    if (ahe.orderCache?.started < since) ahe.orderCache = null;
   },
 
   // reopened counts reopens: the snapshot belongs to the version that was reopened only if the
@@ -344,11 +361,23 @@ globalThis.ahe = {
     let timer = null;
     const later = (ms) => {
       clearTimeout(timer);
-      timer = setTimeout(callback, ms);
+      const due = Date.now() + ms;
+      timer = setTimeout(() => {
+        ahe.invalidateOrders(due);
+        callback();
+      }, ms);
     };
     addEventListener("BASKET_UPDATED", () => later(300));
-    // Fallback for edits that don't fire the event.
-    document.addEventListener("click", () => later(3000), true);
+    // Fallback for edits that don't fire the event. Clicks on plain links (e.g. categories)
+    // don't edit the basket, so they're skipped.
+    document.addEventListener(
+      "click",
+      (e) => {
+        if (e.target.closest?.("a[href], button")?.matches("a[href]")) return;
+        later(3000);
+      },
+      true,
+    );
     document.addEventListener("change", () => later(3000), true);
   },
 
