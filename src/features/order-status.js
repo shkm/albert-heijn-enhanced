@@ -1,4 +1,6 @@
-(() => {
+(async () => {
+  if (!(await ahe.isEnabled("order-status"))) return;
+
   const QUERY = `query aheOrders {
     active: order { id state }
     orderFulfillments {
@@ -24,21 +26,11 @@
     timeZone: "Europe/Amsterdam",
   });
 
+  const { el } = ahe;
   let orders = new Map();
-  let lastUrl = null;
 
   async function fetchOrders() {
-    const res = await fetch("/gql", {
-      method: "POST",
-      credentials: "include",
-      headers: {
-        "content-type": "application/json",
-        "x-client-name": "ah-orders",
-        "x-client-platform-type": "Web",
-      },
-      body: JSON.stringify({ operationName: "aheOrders", query: QUERY }),
-    });
-    const { data } = await res.json();
+    const data = await ahe.gql("aheOrders", QUERY);
     const reopenedId = data.active?.state === "REOPENED" ? String(data.active.id) : null;
 
     return new Map(
@@ -108,13 +100,6 @@
     return svg;
   }
 
-  function el(tag, className, ...children) {
-    const node = document.createElement(tag);
-    node.className = className;
-    node.append(...children);
-    return node;
-  }
-
   function render(order) {
     const [kind, label] = statusFor(order);
     const root = el("div", `ahe-status ahe-status--${kind}`);
@@ -162,7 +147,6 @@
   }
 
   async function refresh() {
-    lastUrl = location.href;
     try {
       orders = await fetchOrders();
       annotate();
@@ -171,10 +155,6 @@
     }
   }
 
-  new MutationObserver(() => {
-    if (location.href !== lastUrl) refresh();
-    else annotate();
-  }).observe(document.body, { childList: true, subtree: true });
-
+  ahe.watchPage(refresh, annotate);
   refresh();
 })();

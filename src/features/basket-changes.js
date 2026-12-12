@@ -1,6 +1,8 @@
 // AH's API only returns the draft of a reopened order, so we save each submitted order's lines
 // ourselves and diff the basket against that snapshot.
-(() => {
+(async () => {
+  if (!(await ahe.isEnabled("basket-changes"))) return;
+
   const FULFILLMENTS = `query aheBasketDiff {
     orderFulfillments {
       result {
@@ -12,25 +14,10 @@
     }
   }`;
 
+  const { gql, el } = ahe;
   let view = null;
-  let lastUrl = null;
   let latestRequest = 0;
   let refreshTimer = null;
-
-  async function gql(operationName, query) {
-    const res = await fetch("/gql", {
-      method: "POST",
-      credentials: "include",
-      headers: {
-        "content-type": "application/json",
-        "x-client-name": "ah-orders",
-        "x-client-platform-type": "Web",
-      },
-      body: JSON.stringify({ operationName, query }),
-    });
-    const { data } = await res.json();
-    return data;
-  }
 
   // Submitted and reopened orders, with lines summed per product.
   async function loadOrders() {
@@ -87,13 +74,6 @@
 
   const euro = (amount) => `€${Math.abs(amount).toFixed(2)}`;
 
-  function el(tag, className, ...children) {
-    const node = document.createElement(tag);
-    if (className) node.className = className;
-    node.append(...children);
-    return node;
-  }
-
   // 12px stroke icons in a coloured circle, matching the order card status icons.
   const ICONS = {
     added: '<path d="M12 6v12M6 12h12"/>',
@@ -126,6 +106,10 @@
       );
       return panel;
     }
+
+    // Bezorgbundel orders start out submitted with no lines. Then every product counts as added,
+    // which just repeats the basket.
+    if (Object.keys(snapshot.lines).length === 0) return null;
 
     const changes = diff(snapshot.lines, order.lines);
     if (changes.length === 0) {
@@ -181,7 +165,6 @@
   const onBasketPage = () => location.pathname.startsWith("/mijnlijst");
 
   async function refresh() {
-    lastUrl = location.href;
     const request = ++latestRequest;
     try {
       const orders = await loadOrders();
@@ -205,10 +188,6 @@
   document.addEventListener("click", scheduleRefresh, true);
   document.addEventListener("change", scheduleRefresh, true);
 
-  new MutationObserver(() => {
-    if (location.href !== lastUrl) refresh();
-    else place();
-  }).observe(document.body, { childList: true, subtree: true });
-
+  ahe.watchPage(refresh, place);
   refresh();
 })();

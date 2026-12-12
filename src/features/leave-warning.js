@@ -1,4 +1,6 @@
-(() => {
+(async () => {
+  if (!(await ahe.isEnabled("leave-warning"))) return;
+
   const QUERY = `query aheActiveOrder { order { state orderLines { quantity } } }`;
 
   let unfinished = false;
@@ -8,17 +10,7 @@
   async function refresh() {
     lastUrl = location.href;
     try {
-      const res = await fetch("/gql", {
-        method: "POST",
-        credentials: "include",
-        headers: {
-          "content-type": "application/json",
-          "x-client-name": "ah-orders",
-          "x-client-platform-type": "Web",
-        },
-        body: JSON.stringify({ operationName: "aheActiveOrder", query: QUERY }),
-      });
-      const order = (await res.json()).data.order;
+      const { order } = await ahe.gql("aheActiveOrder", QUERY);
       // A new order's state is unknown, so treat any unsubmitted order with items as unfinished.
       unfinished =
         order != null &&
