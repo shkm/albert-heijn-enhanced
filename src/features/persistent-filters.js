@@ -1,5 +1,6 @@
 (async () => {
   if (!(await ahe.isEnabled("persistent-filters"))) return;
+  await ahe.categories.ready;
 
   const PARAMS = ["Dieet", "Allergie"];
 
@@ -23,37 +24,51 @@
     await chrome.storage.sync.set({ filters: next });
   }
 
-  // A value a category doesn't offer gives "Geen resultaten" (AH combines values with AND), so
-  // read the offered ones from the Next.js data in the category's HTML.
-  async function offered(url) {
-    const html = (await (await fetch(url)).text()).replaceAll('\\"', '"');
-    const options = {};
-    for (const param of PARAMS) {
-      const facet = html.match(new RegExp(`"paramName":"${param}"[^\\]]*`))?.[0] ?? "";
-      options[param] = [...facet.matchAll(/"paramValue":"([^"]+)"/g)].map((m) => m[1]);
-    }
-    return options;
+  const hasSaved = () => PARAMS.some((p) => filters[p]?.length);
+
+  // Saved values that `offered` lists for the category.
+  function wanted(offered) {
+    return PARAMS.map((param) => [param, (filters[param] ?? []).filter((v) => offered[param]?.includes(v))]);
+  }
+
+  function categoryUrl(target) {
+    const link = target.closest?.("a[href]");
+    if (!link) return;
+    const url = new URL(link.href);
+    if (url.origin !== location.origin || !/^\/producten\/\d+\//.test(url.pathname)) return;
+    if (PARAMS.some((p) => url.searchParams.has(p))) return;
+    return url;
+  }
+
+  // Load a category's offered values before its link is clicked.
+  for (const type of ["pointerover", "focusin"]) {
+    document.addEventListener(
+      type,
+      (e) => {
+        const url = hasSaved() && categoryUrl(e.target);
+        if (url && !ahe.categories.knownFilters(url.pathname)) ahe.categories.filters(url.pathname).catch(() => {});
+      },
+      true,
+    );
   }
 
   document.addEventListener(
     "click",
     async (e) => {
       if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      const link = e.target.closest?.("a[href]");
-      if (!link) return;
-      const url = new URL(link.href);
-      if (url.origin !== location.origin || !/^\/producten\/\d+\//.test(url.pathname)) return;
-      if (PARAMS.some((p) => url.searchParams.has(p))) return;
-      if (!PARAMS.some((p) => filters[p]?.length)) return;
+      const url = hasSaved() && categoryUrl(e.target);
+      if (!url) return;
+
+      const known = ahe.categories.knownFilters(url.pathname);
+      if (known && !wanted(known).some(([, vs]) => vs.length)) return;
 
       e.preventDefault();
       e.stopPropagation();
-      const options = await offered(url).catch(() => ({}));
-      for (const param of PARAMS) {
-        const wanted = (filters[param] ?? []).filter((v) => options[param]?.includes(v));
-        if (wanted.length) url.searchParams.set(param, wanted.join(","));
+      const offered = known ?? (await ahe.categories.filters(url.pathname).catch(() => ({})));
+      for (const [param, vs] of wanted(offered)) {
+        if (vs.length) url.searchParams.set(param, vs.join(","));
       }
-      location.assign(url);
+      window.dispatchEvent(new CustomEvent("ahe-navigate", { detail: url.pathname + url.search }));
     },
     true,
   );

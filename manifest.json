@@ -30,6 +30,12 @@
     },
     {
       "matches": ["https://www.ah.nl/*"],
+      "js": ["src/features/persistent-filters-router.js"],
+      "world": "MAIN",
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["https://www.ah.nl/*"],
       "js": ["src/feature-list.js", "src/features/hide-sections.js", "src/features/products-menu-space.js"],
       "run_at": "document_start"
     },
