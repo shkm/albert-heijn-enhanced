@@ -9,6 +9,7 @@
     {
       "matches": ["https://www.ah.nl/*"],
       "js": [
+        "src/core.js",
         "src/features/order-status.js",
         "src/features/basket-changes.js",
         "src/features/leave-warning.js"

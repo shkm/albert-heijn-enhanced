@@ -12,25 +12,10 @@
     }
   }`;
 
+  const { gql, el } = ahe;
   let view = null;
-  let lastUrl = null;
   let latestRequest = 0;
   let refreshTimer = null;
-
-  async function gql(operationName, query) {
-    const res = await fetch("/gql", {
-      method: "POST",
-      credentials: "include",
-      headers: {
-        "content-type": "application/json",
-        "x-client-name": "ah-orders",
-        "x-client-platform-type": "Web",
-      },
-      body: JSON.stringify({ operationName, query }),
-    });
-    const { data } = await res.json();
-    return data;
-  }
 
   // Submitted and reopened orders, with lines summed per product.
   async function loadOrders() {
@@ -86,13 +71,6 @@
   }
 
   const euro = (amount) => `€${Math.abs(amount).toFixed(2)}`;
-
-  function el(tag, className, ...children) {
-    const node = document.createElement(tag);
-    if (className) node.className = className;
-    node.append(...children);
-    return node;
-  }
 
   // 12px stroke icons in a coloured circle, matching the order card status icons.
   const ICONS = {
@@ -181,7 +159,6 @@
   const onBasketPage = () => location.pathname.startsWith("/mijnlijst");
 
   async function refresh() {
-    lastUrl = location.href;
     const request = ++latestRequest;
     try {
       const orders = await loadOrders();
@@ -205,10 +182,6 @@
   document.addEventListener("click", scheduleRefresh, true);
   document.addEventListener("change", scheduleRefresh, true);
 
-  new MutationObserver(() => {
-    if (location.href !== lastUrl) refresh();
-    else place();
-  }).observe(document.body, { childList: true, subtree: true });
-
+  ahe.watchPage(refresh, place);
   refresh();
 })();
