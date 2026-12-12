@@ -45,6 +45,11 @@ const FEATURES = [
       "submitted it, and the price difference.",
   },
   {
+    id: "compact-basket",
+    category: "Winkelmandje",
+    description: "Makes each product line in the winkelmandje shorter, so more fit on screen.",
+  },
+  {
     id: "bonus-box",
     category: "Bonus Box",
     description:

@@ -13,6 +13,8 @@ Browser extension that makes ah.nl less annoying.
   ah.nl to have been opened with the extension while the order was still submitted: the
   extension saves a copy then. Nothing is shown if the submitted order was empty, such as a new
   Bezorgbundel order.
+- `compact-basket`: product lines in the winkelmandje are about 40% shorter (smaller image, less
+  padding), so more fit on screen.
 - `leave-warning`: leaving ah.nl (closing the tab, going to another site) asks for confirmation
   while an order has unfinished changes. Moving around ah.nl, including to checkout, doesn't.
   Browsers don't let sites change that popup's text, so if you choose to stay, a panel says
