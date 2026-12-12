@@ -11,7 +11,9 @@ Browser extension that makes ah.nl less annoying.
   extension while the order was still submitted: the extension saves a copy then. Nothing is
   shown if the submitted order was empty, such as a new Bezorgbundel order.
 - Leaving ah.nl (closing the tab, going to another site) asks for confirmation while an order
-  has unfinished changes. Moving around ah.nl, including to checkout, doesn't.
+  has unfinished changes. Moving around ah.nl, including to checkout, doesn't. Browsers don't
+  let sites change that popup's text, so if you choose to stay, a panel says which order isn't
+  finished, what changed and when the deadline is.
 - While you change an order, ah.nl hides "Online bestellen". A "Your orders" button takes its
   place: it lists upcoming orders and switches to another one. Switching drops the current
   order's changes, or moves them to the other order (needs the same saved copy as above).
