@@ -45,9 +45,10 @@ Browser extension that makes ah.nl less annoying.
   categories under it, the one on the current path in bold. It shares the loaded categories
   with `products-menu`, but works without it; it loads the levels of the current path in the
   background.
-- `persistent-filters`: diet and allergy filters (Dieet, Allergie) stay picked: clicking a
-  category link applies the ones you picked before, skipping those the category doesn't offer.
-  AH combines filters with AND, so picking several can still leave few or no products.
+- `persistent-filters`: the filters you pick stay picked (diet, allergy, quick filters such as
+  Bonus, and the other filter facets; not sorting or search): clicking a category link applies
+  the ones you picked before, skipping those the category doesn't offer. AH combines filters
+  with AND, so picking several can still leave few or no products.
 - `compact-filters`: the filter buttons above the products are smaller, so they take about half
   the height.
 

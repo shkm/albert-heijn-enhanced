@@ -82,8 +82,8 @@ const FEATURES = [
     id: "persistent-filters",
     category: "Producten",
     description:
-      "Remembers the diet and allergy filters you pick and applies them when you open another " +
-      "category, where it offers them.",
+      "Remembers the filters you pick, such as diet, allergy and quick filters, and applies them " +
+      "when you open another category, where it offers them.",
   },
   {
     id: "compact-filters",

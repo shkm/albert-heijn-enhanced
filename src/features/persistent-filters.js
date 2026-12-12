@@ -2,8 +2,6 @@
   if (!(await ahe.isEnabled("persistent-filters"))) return;
   await ahe.categories.ready;
 
-  const PARAMS = ["Dieet", "Allergie"];
-
   const values = (url, param) => url.searchParams.get(param)?.split(",").filter(Boolean) ?? [];
 
   let { filters = {} } = await chrome.storage.sync.get("filters");
@@ -11,24 +9,26 @@
     if (changes.filters) filters = changes.filters.newValue ?? {};
   });
 
+  const hasSaved = () => Object.values(filters).some((vs) => vs?.length);
+
+  // Saved values that `offered` lists, by param. Params a category doesn't offer are left out.
+  function wanted(offered) {
+    return Object.keys(offered).map((param) => [param, (filters[param] ?? []).filter((v) => offered[param].includes(v))]);
+  }
+
   // Apply only what the user toggled, so saved values the current category doesn't offer stay.
   async function remember(before, after) {
     const next = { ...filters };
-    for (const param of PARAMS) {
+    const offered = await ahe.categories.filters(after.pathname).catch(() => ({}));
+    for (const param of Object.keys(offered)) {
       const was = values(before, param);
       const now = values(after, param);
       const added = now.filter((v) => !was.includes(v));
       const removed = was.filter((v) => !now.includes(v));
+      if (!added.length && !removed.length) continue;
       next[param] = [...new Set([...(next[param] ?? []), ...added])].filter((v) => !removed.includes(v));
     }
     await chrome.storage.sync.set({ filters: next });
-  }
-
-  const hasSaved = () => PARAMS.some((p) => filters[p]?.length);
-
-  // Saved values that `offered` lists for the category.
-  function wanted(offered) {
-    return PARAMS.map((param) => [param, (filters[param] ?? []).filter((v) => offered[param]?.includes(v))]);
   }
 
   function categoryUrl(target) {
@@ -36,7 +36,7 @@
     if (!link) return;
     const url = new URL(link.href);
     if (url.origin !== location.origin || !/^\/producten\/\d+\//.test(url.pathname)) return;
-    if (PARAMS.some((p) => url.searchParams.has(p))) return;
+    if (Object.keys(filters).some((p) => url.searchParams.has(p))) return;
     return url;
   }
 
