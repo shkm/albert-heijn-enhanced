@@ -1,0 +1,52 @@
+/* AH's class names are hashed per build, so match on data-testid and the unhashed suffix. */
+
+.ahe-compact-category-header [data-testid="category-results-page"] > [data-testid="breadcrumb-nav"] {
+  margin: 0 0 8px;
+}
+
+.ahe-compact-category-header [data-testid="category-results-page"] > [data-testid="breadcrumb-nav"] + div {
+  margin-top: 0;
+}
+
+.ahe-compact-category-header [data-testid="product-results-brand-title"] h1 {
+  font-size: 24px;
+  line-height: 32px;
+}
+
+.ahe-compact-category-header [data-testid="product-results-taxonomy-buttons"] [class*="_carouselWrapper"] {
+  height: auto;
+  margin-top: 0;
+}
+
+.ahe-compact-category-header [data-testid="product-results-taxonomy-buttons"] [class*="_carousel"],
+.ahe-compact-category-header [data-testid="product-results-taxonomy-buttons"] [class*="_carouselItem"] {
+  height: auto;
+}
+
+/* Image beside the name instead of above it. The link fills the tile with position: absolute, so
+   the tile needs a fixed height. */
+.ahe-compact-category-header [data-testid="product-results-taxonomy-button"] {
+  height: 52px;
+  min-height: 0;
+  padding: 0;
+}
+
+.ahe-compact-category-header [data-testid="product-results-taxonomy-button"] > a {
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 0 12px;
+}
+
+.ahe-compact-category-header [data-testid="product-results-taxonomy-button"] [class*="_imageContainer"],
+.ahe-compact-category-header [data-testid="product-results-taxonomy-button"] img {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+}
+
+.ahe-compact-category-header [data-testid="product-results-taxonomy-button"] p {
+  font-size: 14px;
+  line-height: 20px;
+  text-align: left;
+}

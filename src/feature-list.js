@@ -107,6 +107,13 @@ const FEATURES = [
     description: "Makes the product cards smaller, so more products fit on screen.",
   },
   {
+    id: "compact-category-header",
+    category: "Producten",
+    description:
+      "Makes the title and subcategory buttons at the top of category pages smaller, so the " +
+      "products start higher.",
+  },
+  {
     id: "hide-onze-shops",
     category: "Hide sections",
     off: true,

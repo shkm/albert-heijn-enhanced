@@ -63,6 +63,9 @@ Browser extension that removes junk from the AH site and makes it more usable.
   wide window shows 7 per row instead of 5, and each card is about 20% shorter. Also on search
   results and the Bonus page (5 per row instead of 4). Narrow windows, where AH lists the
   products one per line, are left alone.
+- `compact-category-header`: the title of category pages is smaller and the subcategory buttons
+  show their image beside the name instead of above it, so the products start about 160px
+  higher.
 
 - `hide-onze-shops`, `hide-marketing-carousel`, `hide-recipe-lane`, `hide-uitgebreid-shoppen`,
   `hide-spotlights`: hide those sections. "Onze shops", the marketing carousel and the
