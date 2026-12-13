@@ -66,13 +66,19 @@
         image: a.querySelector("img")?.getAttribute("src") ?? null,
       }))
       .filter((c) => idOf(c.href) && c.name);
-    return { children, facets: facetsIn(html) };
+    const page = { children, facets: facetsIn(html) };
+    if (isEmpty(page)) throw new Error(`${href}: no categories or filters, not a category page`);
+    return page;
   }
+
+  // Every category page has subcategories or filters. A page with neither is something else,
+  // such as AH's "Access blocked" page, and would leave the menu empty for a day if kept.
+  const isEmpty = (page) => !page.children?.length && !Object.keys(page.facets ?? {}).length;
 
   // The cache entry for `href` if loaded in the last day, else undefined.
   function fresh(href) {
     const entry = cache[href];
-    return entry && Date.now() - entry.at < DAY ? entry : undefined;
+    return entry && Date.now() - entry.at < DAY && !isEmpty(entry) ? entry : undefined;
   }
 
   function known(href) {
