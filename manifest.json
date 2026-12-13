@@ -64,7 +64,8 @@
         "src/features/compact-navigation.js",
         "src/features/compact-footer.js",
         "src/features/compact-products.js",
-        "src/features/compact-category-header.js"
+        "src/features/compact-category-header.js",
+        "src/features/compact-product-page.js"
       ],
       "css": [
         "src/core.css",
@@ -81,7 +82,8 @@
         "src/features/compact-navigation.css",
         "src/features/compact-footer.css",
         "src/features/compact-products.css",
-        "src/features/compact-category-header.css"
+        "src/features/compact-category-header.css",
+        "src/features/compact-product-page.css"
       ],
       "run_at": "document_idle"
     }

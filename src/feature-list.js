@@ -114,6 +114,11 @@ const FEATURES = [
       "products start higher.",
   },
   {
+    id: "compact-product-page",
+    category: "Producten",
+    description: "Makes the image on a product's own page smaller, so its details get more room.",
+  },
+  {
     id: "hide-onze-shops",
     category: "Hide sections",
     off: true,

@@ -66,6 +66,9 @@ Browser extension that removes junk from the AH site and makes it more usable.
 - `compact-category-header`: the title of category pages is smaller and the subcategory buttons
   show their image beside the name instead of above it, so the products start about 160px
   higher.
+- `compact-product-page`: on a product's own page the image is 360px wide instead of about 40%
+  of the page, and the details beside it use the freed width. Below 1000px, where AH puts the
+  image above the details, only the spacing changes.
 
 - `hide-onze-shops`, `hide-marketing-carousel`, `hide-recipe-lane`, `hide-uitgebreid-shoppen`,
   `hide-spotlights`: hide those sections. "Onze shops", the marketing carousel and the

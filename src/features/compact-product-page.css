@@ -1,0 +1,24 @@
+/* AH's class names are hashed per build, so match on data-testid and the unhashed suffix. */
+
+/* From 1000px AH puts the image beside the details, taking about 40% of the page; give it a
+   fixed, smaller width and let the details use the rest. */
+@media (min-width: 1000px) {
+  .ahe-compact-product-page [data-testid="pdp-hero"] > [class*="_imageContainer"] {
+    flex: 0 0 360px;
+    max-width: 360px;
+  }
+
+  .ahe-compact-product-page [data-testid="pdp-hero"] > [class*="_imageContainer"] + div {
+    flex: 1;
+    max-width: none;
+  }
+}
+
+.ahe-compact-product-page [data-testid="pdp-hero"] > [class*="_imageContainer"] + div {
+  gap: 12px;
+}
+
+.ahe-compact-product-page [data-testid="pdp-hero-product-title"] h1 {
+  font-size: 24px;
+  line-height: 32px;
+}
