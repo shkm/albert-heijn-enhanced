@@ -1,0 +1,36 @@
+/* AH's class names are hashed per build, so match on data-testid and the unhashed suffix. */
+
+/* Only grids of vertical cards; narrow windows get a list of horizontal cards. The second one is
+   the Bonus page's grid per department. */
+.ahe-compact-products [data-testid="product-results-products"]:has([data-testid="product-card-vertical-container"]),
+.ahe-compact-products div:has(> [class*="_cardContainer"] [data-testid="product-card-vertical-container"]) {
+  grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
+  gap: 12px;
+}
+
+/* segment-card: Bonus deals that cover several products, such as "Alle Hak in potten". */
+.ahe-compact-products [data-testid="segment-card-container"],
+.ahe-compact-products [data-testid="product-card-vertical-container"] {
+  min-width: 0;
+  min-height: 0;
+  gap: 4px;
+}
+
+.ahe-compact-products [data-testid="product-card-vertical-container"] [class*="_imageContainer"] {
+  height: 136px;
+  padding: 8px;
+}
+
+.ahe-compact-products [data-testid="product-card-vertical-container"] img[class*="_verticalImage"] {
+  width: 112px;
+  height: 112px;
+}
+
+.ahe-compact-products [data-testid="product-card-vertical-container"] [class*="_content"] {
+  padding: 0 8px 8px;
+}
+
+.ahe-compact-products [data-testid="product-card-vertical-container"] [class*="_title"] {
+  font-size: 14px;
+  line-height: 20px;
+}

@@ -59,6 +59,10 @@ Browser extension that removes junk from the AH site and makes it more usable.
   with AND, so picking several can still leave few or no products.
 - `compact-filters`: the filter buttons above the products are smaller, so they take about half
   the height.
+- `compact-products`: the product cards are smaller (smaller image, text and spacing), so a
+  wide window shows 7 per row instead of 5, and each card is about 20% shorter. Also on search
+  results and the Bonus page (5 per row instead of 4). Narrow windows, where AH lists the
+  products one per line, are left alone.
 
 - `hide-onze-shops`, `hide-marketing-carousel`, `hide-recipe-lane`, `hide-uitgebreid-shoppen`,
   `hide-spotlights`: hide those sections. "Onze shops", the marketing carousel and the

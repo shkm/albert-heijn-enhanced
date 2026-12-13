@@ -102,6 +102,11 @@ const FEATURES = [
     description: "Makes the filter buttons above the products smaller, so they take less space.",
   },
   {
+    id: "compact-products",
+    category: "Producten",
+    description: "Makes the product cards smaller, so more products fit on screen.",
+  },
+  {
     id: "hide-onze-shops",
     category: "Hide sections",
     off: true,
