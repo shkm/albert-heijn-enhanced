@@ -74,6 +74,10 @@ Browser extension that removes junk from the AH site and makes it more usable.
   `hide-spotlights`: hide those sections. "Onze shops", the marketing carousel and the
   spotlights (ads between products) are hidden on every page; the rest only on the front page.
   Off by default.
+- `hide-grid-promos`: hides the rows AH's CMS places between products on product pages, such as
+  a brand's story with its products or a lane of donations. Off by default.
+- `hide-sponsored-products`: hides product cards marked "Advertentie". AH marks these only with
+  that subtitle text. Off by default.
 - `hide-taxonomy-buttons`: hides the subcategory buttons at the top of category pages, but only
   while `products-menu` is on: without its sidebar they are the only way to a subcategory. Off
   by default.

@@ -149,6 +149,20 @@ const FEATURES = [
     description: "Hides the spotlight ads between products on the product pages.",
   },
   {
+    id: "hide-grid-promos",
+    category: "Hide sections",
+    off: true,
+    description:
+      "Hides the blocks between products on the product pages, such as brand stories and " +
+      "donation lanes.",
+  },
+  {
+    id: "hide-sponsored-products",
+    category: "Hide sections",
+    off: true,
+    description: "Hides products marked \"Advertentie\" on the product and Bonus pages.",
+  },
+  {
     id: "hide-taxonomy-buttons",
     category: "Hide sections",
     off: true,

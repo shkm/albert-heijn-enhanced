@@ -6,6 +6,17 @@ const HIDDEN_SECTIONS = [
   { id: "hide-recipe-lane", testid: "recipe-lane", frontPageOnly: true },
   { id: "hide-uitgebreid-shoppen", heading: "Uitgebreid shoppen", frontPageOnly: true },
   { id: "hide-spotlights", testid: "spotlight-ahrms" },
+  // Brand stories, donation lanes and themed lanes that AH places as full rows in the product grid.
+  { id: "hide-grid-promos", selector: '[data-testid="product-results-products"] > [class*="_cmsContainer"]' },
+  // Paid placements are ordinary product cards; only the "Advertentie" subtitle marks them.
+  {
+    id: "hide-sponsored-products",
+    find: () =>
+      [...document.querySelectorAll('[data-testid="product-card-subtitle"]')]
+        .filter((subtitle) => subtitle.textContent.trim() === "Advertentie")
+        .map((subtitle) => subtitle.closest('[class*="_productWrapper"], [class*="_cardContainer"]'))
+        .filter(Boolean),
+  },
   // Without the sidebar, these buttons are the only way down to a subcategory.
   { id: "hide-taxonomy-buttons", testid: "product-results-taxonomy-buttons", needs: "products-menu" },
 ];
@@ -17,8 +28,10 @@ const HIDDEN_SECTIONS = [
   );
   if (!enabled.length) return;
 
-  function sectionsOf({ testid, heading }) {
+  function sectionsOf({ testid, selector, find, heading }) {
     if (testid) return [...document.querySelectorAll(`[data-testid="${testid}"]`)];
+    if (selector) return [...document.querySelectorAll(selector)];
+    if (find) return find();
     return [...document.querySelectorAll("h1, h2, h3")]
       .filter((h) => h.textContent.trim() === heading)
       // The section is the nearest AH grid around the title; its class names are hashed.
