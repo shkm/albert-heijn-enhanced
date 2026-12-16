@@ -56,3 +56,22 @@ label span {
 code {
   font-weight: 600;
 }
+
+.screenshot {
+  white-space: nowrap;
+}
+
+/* Fixed, so it isn't cut off by the page width; options.js places it beside the link. */
+.screenshot img {
+  display: none;
+  position: fixed;
+  z-index: 1;
+  border-radius: 6px;
+  box-shadow: 0 4px 24px rgb(0 0 0 / 0.35);
+  pointer-events: none;
+}
+
+.screenshot:hover img,
+.screenshot:focus-visible img {
+  display: block;
+}
