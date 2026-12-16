@@ -1,0 +1,32 @@
+# Push a tag such as v0.1.0 to publish a GitHub release with the extension zipped.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check the tag matches the manifest version
+        run: |
+          version=$(jq -r .version manifest.json)
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "Tag $GITHUB_REF_NAME doesn't match manifest.json version $version"
+            exit 1
+          fi
+
+      # Only what the extension loads: not tools/ (its node_modules), the README or other docs.
+      - name: Zip the extension
+        run: zip -r "albert-heijn-enhanced-$GITHUB_REF_NAME.zip" manifest.json src icons docs/screenshots
+
+      - name: Create the release
+        run: gh release create "$GITHUB_REF_NAME" albert-heijn-enhanced-*.zip --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
