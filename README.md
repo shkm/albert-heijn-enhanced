@@ -81,8 +81,8 @@ Browser extension that removes junk from the AH site and makes it more usable.
 - `hide-taxonomy-buttons`: hides the subcategory buttons at the top of category pages, but only
   while `products-menu` is on: without its sidebar they are the only way to a subcategory. Off
   by default.
-Each feature can be turned on or off in the extension's options. A feature split off from
-another follows that one's setting until you change it.
+  Each feature can be turned on or off in the extension's options. A feature split off from
+  another follows that one's setting until you change it.
 
 ## Adding a feature
 
