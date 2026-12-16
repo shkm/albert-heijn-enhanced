@@ -24,14 +24,15 @@
 }
 
 /* Image beside the name instead of above it. The link fills the tile with position: absolute, so
-   the tile needs a fixed height. */
-.ahe-compact-category-header [data-testid="product-results-taxonomy-button"] {
+   the tile needs a fixed height. `html` outranks AH's size variants (such as `_large`), which
+   have the same specificity otherwise and load later. */
+html.ahe-compact-category-header [data-testid="product-results-taxonomy-button"] {
   height: 52px;
   min-height: 0;
   padding: 0;
 }
 
-.ahe-compact-category-header [data-testid="product-results-taxonomy-button"] > a {
+html.ahe-compact-category-header [data-testid="product-results-taxonomy-button"] > a {
   flex-direction: row;
   justify-content: flex-start;
   gap: 8px;
@@ -45,7 +46,7 @@
   flex-shrink: 0;
 }
 
-.ahe-compact-category-header [data-testid="product-results-taxonomy-button"] p {
+html.ahe-compact-category-header [data-testid="product-results-taxonomy-button"] p {
   font-size: 14px;
   line-height: 20px;
   text-align: left;
